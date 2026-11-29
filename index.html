@@ -31,7 +31,8 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="image" href="hero-cover.jpg" imagesrcset="hero-cover-mobile.jpg 600w, hero-cover.jpg 989w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="image" href="hero-cover-mobile.jpg" media="(max-width: 480px)" fetchpriority="high">
+<link rel="preload" as="image" href="hero-cover.jpg" media="(min-width: 481px)" fetchpriority="high">
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap">
 
   <!-- Non-blocking Fonts & Icons -->
@@ -418,18 +419,19 @@
     >
   </div>
 
-  <main>
+ <main>
     <section class="hero" id="home">
-      <img
-        class="hero-bg"
-        src="hero-cover.jpg"
-        srcset="hero-cover-mobile.jpg 600w, hero-cover.jpg 989w"
-        sizes="100vw"
-        alt="Three models wearing elegant Pakistani fashion"
-        width="989"
-        height="768"
-        fetchpriority="high"
-        decoding="async">
+      <picture>
+        <source media="(max-width: 480px)" srcset="hero-cover-mobile.jpg" width="600" height="338">
+        <img
+          class="hero-bg"
+          src="hero-cover.jpg"
+          alt="Three models wearing elegant Pakistani fashion"
+          width="1363"
+          height="768"
+          fetchpriority="high"
+          decoding="async">
+      </picture>
       <div class="hero-content">
         <p class="hero-tagline">FASHION • BEAUTY • LIFESTYLE</p>
         <h2 class="hero-title">Elegance in<br><span>Every Detail</span></h2>
