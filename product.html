@@ -175,7 +175,22 @@ content="Shop Pakistani designer suits, luxury fashion and accessories online at
         #prevModalBtn { left: 25px; }
         #nextModalBtn { right: 25px; }
     </style>
+ 
 </head>
+<!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window,document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1326149822925422');
+  fbq('track', 'PageView');
+  </script>
+  <!-- End Meta Pixel Code -->
    <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0QMVXR631N"></script>
 <script>
@@ -613,6 +628,17 @@ async function loadProductFromSupabase(productId) {
 
 renderProduct(currentProduct);
 loadRelatedProducts(currentProduct);
+
+  // Meta Pixel: ViewContent
+  if (typeof fbq === 'function') {
+    fbq('track', 'ViewContent', {
+      content_ids: [String(currentProduct.id)],
+      content_name: currentProduct.name,
+      content_type: 'product',
+      value: Number(currentProduct.price || 0),
+      currency: 'PKR'
+    });
+  }
 }
 
 function updateProductSEO(prod, images = []) {
@@ -891,7 +917,24 @@ function addToCart() {
   cart.push(itemToAdd);
   localStorage.setItem('faryalExclusiveCart', JSON.stringify(cart));
   updateCartCount();
-  window.location.href = 'cart.html';
+  // Meta Pixel: AddToCart
+  if (typeof fbq === 'function') {
+    fbq('track', 'AddToCart', {
+      content_ids: [String(currentProduct.id)],
+      content_name: currentProduct.name,
+      content_type: 'product',
+      value: Number(currentProduct.price || 0),
+      currency: 'PKR'
+    });
+  }
+
+  // Meta کو خبر پہنچنے کے لیے تھوڑا سا وقفہ
+  const btn = document.querySelector('.add-to-cart-btn');
+  if (btn) btn.disabled = true;
+  setTimeout(() => {
+    if (btn) btn.disabled = false;
+    window.location.href = 'cart.html';
+  }, 400);
 }
 
 async function loadRelatedProducts(prod) {
