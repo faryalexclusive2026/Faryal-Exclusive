@@ -69,7 +69,23 @@
       .cart-row-img { width: 55px; height: 70px; }
     }
   </style>
+
+ 
 </head>
+ <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window,document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1326149822925422');
+  fbq('track', 'PageView');
+  </script>
+  <!-- End Meta Pixel Code -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MNKJW438"></script>
 
 <script>
@@ -322,245 +338,151 @@ gtag('js', new Date());
     function openCheckout() {
 
       if (!cart.length) {
-
         alert("Please add a product to your bag first.");
-
         return;
-
       }
 
-
-
       const checkoutPage = document.getElementById("checkoutPage");
-
       checkoutPage.style.display = "block";
 
-
-
       const subtotal = cart.reduce((sum, p) => sum + Number(p.price || 0), 0);
-
-
 
       document.getElementById("checkoutItems").innerHTML = "";
 
-
-
       cart.forEach(product => {
-
         const row = document.createElement("div");
-
         row.className = "checkout-total-row";
 
-
-
         const name = document.createElement("span");
-
         name.style.flex = "1";
-
         name.style.paddingRight = "10px";
-
         const colorLabel = product.selectedColor ? ` (${product.selectedColor})` : '';
-
         const sizeLabel = product.selectedSize ? ` [Size: ${product.selectedSize}]` : '';
-
         name.textContent = (product.name || "Product") + colorLabel + sizeLabel;
 
-
-
         const price = document.createElement("strong");
-
         price.textContent = "Rs. " + Number(product.price || 0).toLocaleString("en-PK");
 
-
-
         row.append(name, price);
-
         document.getElementById("checkoutItems").appendChild(row);
-
       });
 
-
-
       document.getElementById("checkoutSubtotal").textContent = "Rs. " + subtotal.toLocaleString("en-PK");
-
       
-
       // ڈائنامک ٹوٹل اپ ڈیٹ کال کریں
-
       updateCheckoutTotals();
-
-
 
       checkoutPage.scrollIntoView({ behavior: "smooth" });
 
+      // Meta Pixel: InitiateCheckout
+      if (typeof fbq === "function") {
+        fbq("track", "InitiateCheckout", {
+          content_ids: cart.map(i => String(i.id)),
+          content_type: "product",
+          num_items: cart.length,
+          value: subtotal,
+          currency: "PKR"
+        });
+      }
     }
 
-
-
     // COD ٹیکس کے ساتھ فائنل ٹوٹل کیلकुلیٹ کرنے کا فنکشن
-
     function updateCheckoutTotals() {
-
       const subtotal = cart.reduce((sum, p) => sum + Number(p.price || 0), 0);
-
       const deliveryCharges = 250;
-
       
-
       const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
-
       const isCOD = selectedPayment && selectedPayment.value === "COD";
-
       const codTax = isCOD ? 100 : 0;
-
-
 
       const grandTotal = subtotal + deliveryCharges + codTax;
 
-
-
       const grandTotalEl = document.getElementById("checkoutTotal");
-
       if (grandTotalEl) {
-
         grandTotalEl.textContent = "Rs. " + grandTotal.toLocaleString("en-PK");
-
       }
-
     }
 
-
-
     document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
-
       input.addEventListener("change", function () {
-
         const easypaisaNote = document.getElementById("easypaisaNote");
-
         const transactionId = document.getElementById("transactionId");
-
         const isEasypaisa = this.value === "Easypaisa" && this.checked;
 
-
-
         if (easypaisaNote) easypaisaNote.style.display = isEasypaisa ? "block" : "none";
-
         if (transactionId) transactionId.required = isEasypaisa;
 
-
-
         // پیمنٹ بدلنے پر فورا ٹوٹل اور ٹیکس اپ ڈیٹ کریں
-
         updateCheckoutTotals();
-
       });
-
     });
-
-
 
     document.getElementById("checkoutForm").addEventListener("submit", async function (event) {
 
       event.preventDefault();
 
-
-
       if (!cart.length) {
-
         alert("Your bag is empty.");
-
         return;
-
       }
 
-
-
       const placeBtn = document.getElementById("placeOrderBtn");
-
       placeBtn.textContent = "Processing Order...";
-
       placeBtn.disabled = true;
 
-
-
       const name = document.getElementById("customerName").value.trim();
-
       const phone = document.getElementById("customerPhone").value.trim();
-
       const email = document.getElementById("customerEmail").value.trim();
-
       const country = document.getElementById("customerCountry").value;
-
       const region = document.getElementById("customerRegion").value;
-
       const city = document.getElementById("customerCity").value.trim();
-
       const address = document.getElementById("customerAddress").value.trim();
 
-
-
       const subtotal = cart.reduce((sum, p) => sum + Number(p.price || 0), 0);
-
       const deliveryCharges = 250;
-
       
-
       const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
-
       const codTax = paymentMethod === "COD" ? 100 : 0;
-
       const grandTotal = subtotal + deliveryCharges + codTax;
-
-
 
       const transactionId = paymentMethod === "Easypaisa" ? document.getElementById("transactionId").value.trim() : "";
 
-
-
       const orderData = {
-
         customer_name: name,
-
         customer_phone: phone,
-
         customer_email: email,
-
         country: country,
-
         region: region,
-
         city: city,
-
         address: address,
-
         payment_method: paymentMethod,
-
         transaction_id: transactionId,
-
         total_amount: grandTotal,
-
         items: cart
-
       };
-
-
 
       const { data, error } = await storeSupabase.from("orders").insert([orderData]);
 
-
-
       if (error) {
-
         alert("Error saving order: " + error.message);
-
         placeBtn.textContent = "Place Order";
-
         placeBtn.disabled = false;
-
         return;
-
       }
-const orderRef = transactionId || ("ORD-" + Date.now());
+
+      const orderRef = transactionId || ("ORD-" + Date.now());
+
+      // Meta Pixel: Purchase
+      if (typeof fbq === "function") {
+        fbq("track", "Purchase", {
+          content_ids: cart.map(i => String(i.id)),
+          content_type: "product",
+          num_items: cart.length,
+          value: grandTotal,
+          currency: "PKR"
+        }, { eventID: orderRef });
+      }
+
       const purchasedItems = cart.map(item => ({
         item_name: item.name || "Product",
         item_variant: [item.selectedColor, item.selectedSize].filter(Boolean).join(" / "),
@@ -578,22 +500,13 @@ const orderRef = transactionId || ("ORD-" + Date.now());
       }
 
       cart = [];
-
       saveCart();
-
       renderCart();
 
-
-
       document.getElementById("checkoutForm").style.display = "none";
-
       document.getElementById("thankYouMessage").style.display = "block";
-
       document.getElementById("thankYouMessage").scrollIntoView({ behavior: "smooth" });
-
     });
-
-
 
     loadCart();
   </script>
