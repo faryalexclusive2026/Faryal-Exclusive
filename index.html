@@ -17,7 +17,7 @@
 
   <!-- Twitter Card Tags -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://faryalexclusive.com/" />
+  <meta name="twitter:url" content="https://www.faryalexclusive.com/" />
   <meta name="twitter:title" content="Faryal Exclusive – Luxury Pakistani Fashion" />
   <meta name="twitter:description" content="Pakistan's Premier Online Shopping Brand – Shalwar Kameez, Makeup & Luxury Fashion Collection." />
   <meta name="twitter:image" content="https://faryalexclusive.com/hero-cover.jpg" />
@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="image" href="hero-cover.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="hero-cover.jpg" imagesrcset="hero-cover-mobile.jpg 600w, hero-cover.jpg 989w" imagesizes="100vw" fetchpriority="high">
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap">
 
   <!-- Non-blocking Fonts & Icons -->
@@ -374,7 +374,14 @@
   <header>
     <a class="brand" href="#home" aria-label="FARYAL EXCLUSIVE home">
       <div class="logo" id="logoBox">
-        <img src="logo.png" alt="FARYAL EXCLUSIVE Logo">
+        <img
+          src="logo.png"
+          srcset="logo-mobile.png 135w, logo.png 512w"
+          sizes="(max-width: 768px) 40px, 68px"
+          alt="FARYAL EXCLUSIVE Logo"
+          width="68"
+          height="68"
+          decoding="async">
       </div>
       <div>
         <h1>FARYAL EXCLUSIVE</h1>
@@ -383,14 +390,19 @@
     </a>
 
     <a href="cart.html" class="cart-link" aria-label="Shopping Bag">
-      <i class="fa-solid fa-bag-shopping"></i>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+        <path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z"/>
+      </svg>
       <span id="cartCount" class="cart-count">0</span>
     </a>
   </header>
 
   <nav aria-label="Primary Navigation">
     <button type="button" class="search-btn" onclick="toggleSearchInput()" aria-label="Search" title="Search">
-      <i class="fa-solid fa-magnifying-glass"></i>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M21 21l-4.35-4.35"/>
+      </svg>
     </button>
     <a href="#categories">Categories</a>
     <a href="#products">Shop Now</a>
@@ -408,7 +420,16 @@
 
   <main>
     <section class="hero" id="home">
-      <img class="hero-bg" src="hero-cover.jpg" alt="Three models wearing elegant Pakistani fashion" fetchpriority="high" decoding="async">
+      <img
+        class="hero-bg"
+        src="hero-cover.jpg"
+        srcset="hero-cover-mobile.jpg 600w, hero-cover.jpg 989w"
+        sizes="100vw"
+        alt="Three models wearing elegant Pakistani fashion"
+        width="989"
+        height="768"
+        fetchpriority="high"
+        decoding="async">
       <div class="hero-content">
         <p class="hero-tagline">FASHION • BEAUTY • LIFESTYLE</p>
         <h2 class="hero-title">Elegance in<br><span>Every Detail</span></h2>
@@ -426,31 +447,87 @@
       </div>
       <div class="visual-grid">
         <div class="visual-card" onclick="filterCategory('Women Clothing')">
-          <img src="women-clothing.jpg" alt="Women Clothing" loading="lazy" decoding="async">
+          <img
+            src="women-clothing.jpg"
+            srcset="women-clothing-mobile.jpg 450w, women-clothing.jpg 1080w"
+            sizes="(max-width: 768px) 33vw, 220px"
+            alt="Women Clothing"
+            width="221"
+            height="319"
+            loading="lazy"
+            decoding="async">
           <h3>Women Clothing</h3>
         </div>
         <div class="visual-card" onclick="filterCategory('Men Clothing')">
-          <img src="men-clothing.jpg" alt="Men Clothing" loading="lazy" decoding="async">
+          <img
+            src="men-clothing.jpg"
+            srcset="men-clothing-mobile.jpg 450w, men-clothing.jpg 848w"
+            sizes="(max-width: 768px) 33vw, 220px"
+            alt="Men Clothing"
+            width="221"
+            height="324"
+            loading="lazy"
+            decoding="async">
           <h3>Men Clothing</h3>
         </div>
         <div class="visual-card" onclick="filterCategory('Accessories')">
-          <img src="accessories.jpg" alt="Accessories" loading="lazy" decoding="async">
+          <img
+            src="accessories.jpg"
+            srcset="accessories-mobile.jpg 450w, accessories.jpg 848w"
+            sizes="(max-width: 768px) 33vw, 220px"
+            alt="Accessories"
+            width="221"
+            height="324"
+            loading="lazy"
+            decoding="async">
           <h3>Accessories</h3>
         </div>
         <div class="visual-card" onclick="filterCategory('Makeup')">
-          <img src="makeup.jpg" alt="Makeup" loading="lazy" decoding="async">
+          <img
+            src="makeup.jpg"
+            srcset="makeup-mobile.jpg 450w, makeup.jpg 848w"
+            sizes="(max-width: 768px) 33vw, 220px"
+            alt="Makeup"
+            width="221"
+            height="324"
+            loading="lazy"
+            decoding="async">
           <h3>Makeup</h3>
         </div>
         <div class="visual-card" onclick="filterCategory('Skin Care')">
-          <img src="skincare.jpg" alt="Skin Care" loading="lazy" decoding="async">
+          <img
+            src="skincare.jpg"
+            srcset="skincare-mobile.jpg 450w, skincare.jpg 848w"
+            sizes="(max-width: 768px) 33vw, 220px"
+            alt="Skin Care"
+            width="221"
+            height="324"
+            loading="lazy"
+            decoding="async">
           <h3>Skin Care</h3>
         </div>
         <div class="visual-card" onclick="filterCategory('Footwear')">
-          <img src="footwear.jpg" alt="Footwear" loading="lazy" decoding="async">
+          <img
+            src="footwear.jpg"
+            srcset="footwear-mobile.jpg 450w, footwear.jpg 848w"
+            sizes="(max-width: 768px) 33vw, 220px"
+            alt="Footwear"
+            width="221"
+            height="324"
+            loading="lazy"
+            decoding="async">
           <h3>Footwear</h3>
         </div>
         <div class="visual-card" onclick="filterCategory('Bed Sheets')">
-          <img src="bedsheets.jpg" alt="Bed Sheets" loading="lazy" decoding="async">
+          <img
+            src="bedsheets.jpg"
+            srcset="bedsheets-mobile.jpg 450w, bedsheets.jpg 848w"
+            sizes="(max-width: 768px) 33vw, 220px"
+            alt="Bed Sheets"
+            width="221"
+            height="324"
+            loading="lazy"
+            decoding="async">
           <h3>Bed Sheets</h3>
         </div>
       </div>
@@ -653,7 +730,7 @@
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
             <path d="M3 3v5h5"/>
           </svg>
-          <span>Easy Exchange</span>
+          <span>Easy 7-Day Return & Exchange</span>
         </div>
 
         <div class="top-trust-item">
@@ -1036,7 +1113,7 @@
         return `
           <article class="product" onclick="openProductPage('${safeText(p.id)}')">
             <div class="product-image">
-              <img src="${safeText(mainImage)}" alt="${safeText(p.name)}" loading="lazy" decoding="async">
+              <img src="${safeText(mainImage)}" alt="${safeText(p.name)}" width="260" height="360" loading="lazy" decoding="async">
             </div>
             <div class="product-info">
               <h3>${safeText(p.name)}</h3>
