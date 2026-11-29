@@ -88,7 +88,7 @@
   }
   </script>
 
-  <style>
+ <style>
     :root {
       --black: #050504;
       --gold: #f7a80c;
@@ -278,6 +278,11 @@
     .product-info { padding: 10px; text-align: center; }
     .product-info h3 { font: 500 12px "Playfair Display", serif; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .price { font-size: 12px; font-weight: bold; color: #8b4357; }
+
+    /* Add to Bag icon on product cards */
+    .price-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .quick-add { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #f7a80c; background: #f7a80c; color: #17130d; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    .quick-add:active, .quick-add.added { background: #050504; border-color: #050504; color: #f7a80c; }
 
     .btn {
       display: inline-block;
@@ -1085,6 +1090,65 @@
       renderCards(visibleProducts);
     }
 
+    // Add to Bag directly from the product card
+    const BAG_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M12 12v5M9.5 14.5h5"/></svg>';
+
+    function readCart() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("faryalExclusiveCart") || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function quickAdd(event, productId) {
+      event.stopPropagation();
+      const button = event.currentTarget;
+      const product = storeProducts.find(p => String(p.id) === String(productId));
+      if (!product) return;
+
+      const toList = value => String(value || "").split(",").map(v => v.trim()).filter(Boolean);
+      const colors = toList(product.colors);
+      const sizes = toList(product.sizes);
+      const outOfStock = String(product.stock || "").trim().toLowerCase() === "out of stock";
+
+      // If the customer has to choose a color or size, open the product page
+      if (outOfStock || colors.length > 1 || sizes.length > 1) {
+        openProductPage(productId);
+        return;
+      }
+
+      cart = readCart();
+      cart.push({ ...product, selectedColor: colors[0] || "Standard", selectedSize: sizes[0] || "Standard" });
+      localStorage.setItem("faryalExclusiveCart", JSON.stringify(cart));
+      document.getElementById("cartCount").textContent = cart.length;
+
+      if (typeof window.fbq === "function") {
+        window.fbq("track", "AddToCart", {
+          content_ids: [String(product.id)],
+          content_name: product.name,
+          content_type: "product",
+          value: Number(product.price || 0),
+          currency: "PKR"
+        });
+      }
+
+      button.classList.add("added");
+      button.textContent = "✓";
+      button.disabled = true;
+      setTimeout(() => {
+        button.classList.remove("added");
+        button.innerHTML = BAG_ICON;
+        button.disabled = false;
+      }, 1200);
+    }
+
+    // Keep the bag count correct when the customer comes back to this page
+    window.addEventListener("pageshow", () => {
+      document.getElementById("cartCount").textContent = readCart().length;
+    });
+
     const PAGE_SIZE = 12;
     let shownCount = PAGE_SIZE;
     let currentList = [];
@@ -1107,7 +1171,10 @@
             </div>
             <div class="product-info">
               <h3>${safeText(p.name)}</h3>
-              <div class="price">Rs. ${Number(p.price || 0).toLocaleString("en-PK")}</div>
+              <div class="price-row">
+                <div class="price">Rs. ${Number(p.price || 0).toLocaleString("en-PK")}</div>
+                <button type="button" class="quick-add" onclick="quickAdd(event, '${safeText(p.id)}')" aria-label="Add to Bag" title="Add to Bag">${BAG_ICON}</button>
+              </div>
             </div>
           </article>
         `;
