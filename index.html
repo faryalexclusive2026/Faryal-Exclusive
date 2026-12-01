@@ -34,17 +34,14 @@
 
   <!-- Preconnect & Preload -->
   <link rel="preconnect" href="https://iuturwbelrhwtdijuesg.supabase.co" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="model-1-mobile.webp" media="(max-width: 768px)" fetchpriority="high">
   <link rel="preload" as="image" href="model-1.webp" media="(min-width: 769px)" fetchpriority="high">
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap">
 
   <!-- Non-blocking Fonts & Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
 
   <!-- Structured Data -->
@@ -164,13 +161,14 @@
     .look-left .arch::after { animation-delay: 2.5s; }
     .look-right .arch::after { animation-delay: 3.2s; }
     /* entrance: middle rises, the two sides glide in */
-    .hero.play .look-center { animation: from-below 1.25s var(--ease) .05s backwards; }
+    .hero.play .look-center { animation: from-center 1.25s var(--ease) .05s backwards; }
     .hero.play .look-left { animation: from-left 1.35s var(--ease) .4s backwards; }
     .hero.play .look-right { animation: from-right 1.35s var(--ease) .65s backwards; }
     .hero.play .hero-copy > * { animation: rise .9s var(--ease) .8s backwards; }
     .hero.play .hero-copy > :nth-child(2) { animation-delay: .98s; }
     .hero.play .hero-copy > :nth-child(3) { animation-delay: 1.16s; }
     .hero.offstage .look .arch, .hero.offstage .look .arch::after, .hero.offstage .look img { animation-play-state: paused; }
+    @keyframes from-center { from { transform: translateY(38%) scale(.86); } }
     @keyframes from-below { from { opacity: 0; transform: translateY(38%) scale(.86); } }
     @keyframes from-left { from { opacity: 0; transform: translateX(-85%) rotate(-7deg) scale(.92); } }
     @keyframes from-right { from { opacity: 0; transform: translateX(85%) rotate(7deg) scale(.92); } }
@@ -235,8 +233,8 @@
     .section-light .btn:active { color: var(--gold); background: var(--black); border-color: var(--black); }
     .empty { padding: 44px 12px; font-size: 13px; line-height: 1.8; }
     .empty .btn { margin: 16px 6px 0; }
-    .skeleton { border-radius: 14px; aspect-ratio: 5 / 9; background: linear-gradient(100deg, #ece3d1 35%, #f7f1e5 50%, #ece3d1 65%); background-size: 300% 100%; animation: shimmer 1.4s linear infinite; }
-    @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+    .skeleton { border-radius: 14px; aspect-ratio: 5 / 9; background: #ece3d1; animation: pulse 1s ease-in-out infinite alternate; }
+    @keyframes pulse { to { opacity: .5; } }
 
     /* ---------- Rise on scroll ---------- */
     .reveal { opacity: 0; transform: translateY(46px); }
@@ -258,25 +256,9 @@
     .social-links a:hover { background: var(--gold); color: var(--ink); transform: translateY(-3px); }
     .footer-copy { color: #b9ad98; font-size: 11px; border-top: 1px solid #1d1915; padding-top: 18px; letter-spacing: 1px; }
 
-    /* ---------- Signature Pieces slider ---------- */
-    .signature { background: radial-gradient(ellipse 45% 60% at 50% 62%, rgba(247, 168, 12, .15), transparent 75%), var(--panel); color: var(--cream); border-top: 1px solid var(--gold-line); padding-left: 0; padding-right: 0; }
-    .signature .heading { margin-bottom: 8px; padding: 0 16px; }
-    .sig-stage { position: relative; max-width: 1240px; margin: 0 auto; }
-    .sig-track { --card: 250px; position: relative; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 28px calc(50% - var(--card) / 2) 22px; }
-    .sig-track::-webkit-scrollbar { display: none; }
-    .sig-card { flex: 0 0 var(--card); min-width: 0; scroll-snap-align: center; text-align: center; transform: scale(.86); opacity: .55; transition: transform .6s var(--ease), opacity .6s; }
-    .sig-card.is-center { transform: scale(1.04); opacity: 1; }
-    .sig-img { display: block; aspect-ratio: 5 / 7; border-radius: 14px; overflow: hidden; border: 1px solid var(--gold-line); background: var(--black); transition: border-color .5s, box-shadow .5s; }
-    .sig-card.is-center .sig-img { border-color: var(--gold); box-shadow: 0 16px 36px -14px rgba(247, 168, 12, .5); }
-    .sig-img img { width: 100%; height: 100%; display: block; object-fit: cover; }
-    .sig-name { display: block; margin-top: 12px; font: 500 14px/1.4 "Playfair Display", serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sig-price { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--gold); }
-    .sig-arrow { position: absolute; top: 40%; z-index: 2; font-size: 22px; line-height: 1; }
-    .sig-prev { left: 14px; }
-    .sig-next { right: 14px; }
-    .heading h2::after { transition: width .9s var(--ease) .35s; }
-    .heading.reveal h2::after { width: 0; }
-    .heading.reveal.in h2::after { width: 54px; }
+    .heading h2::after { transition: transform .9s var(--ease) .35s; }
+    .heading.reveal h2::after { transform: scaleX(0); }
+    .heading.reveal.in h2::after { transform: none; }
 
     /* ---------- Bag panel ---------- */
     .bag-panel { position: fixed; inset: 0 0 0 auto; width: min(400px, 100%); height: 100dvh; max-height: none; max-width: none; margin: 0; border: 0; border-left: 1px solid var(--gold); background: var(--cream); color: var(--ink); padding: 0; }
@@ -374,12 +356,8 @@
       .hero-copy h2 { font-size: clamp(21px, 6.4vw, 30px); text-shadow: 0 3px 14px rgba(0, 0, 0, .9); }
       .hero-copy p { display: none; }
       .hero-copy .btn { margin-top: 12px; padding: 10px 20px; font-size: 10px; }
-      .sig-track { --card: min(62vw, 250px); gap: 12px; }
-      .sig-name { font-size: 12.5px; }
-      .sig-arrow { display: none; }
 
       .section { padding: 34px 12px; }
-      .signature { padding-left: 0; padding-right: 0; }
       .section-light { padding-left: 8px; padding-right: 8px; }
       .heading { margin-bottom: 22px; }
       .arch-grid { gap: 16px 10px; max-width: 460px; }
@@ -484,15 +462,15 @@
       </div>
       <div class="arch-grid">
         <button type="button" class="arch-card" data-value="Women Clothing" onclick="filterCategory('Women Clothing')">
-          <span class="arch"><img src="women-clothing.jpg" srcset="women-clothing-mobile.jpg 450w, women-clothing.jpg 1080w" sizes="(max-width: 768px) 33vw, 200px" width="200" height="300" alt="Women Clothing" loading="lazy" decoding="async"></span>
+          <span class="arch"><img src="women-clothing.jpg" fetchpriority="low" srcset="women-clothing-mobile.jpg 450w, women-clothing.jpg 1080w" sizes="(max-width: 768px) 33vw, 200px" width="200" height="300" alt="Women Clothing" loading="lazy" decoding="async"></span>
           <span class="arch-name">Women Clothing</span>
         </button>
         <button type="button" class="arch-card" data-value="Men Clothing" onclick="filterCategory('Men Clothing')">
-          <span class="arch"><img src="men-clothing.jpg" srcset="men-clothing-mobile.jpg 450w, men-clothing.jpg 848w" sizes="(max-width: 768px) 33vw, 200px" width="200" height="300" alt="Men Clothing" loading="lazy" decoding="async"></span>
+          <span class="arch"><img src="men-clothing.jpg" fetchpriority="low" srcset="men-clothing-mobile.jpg 450w, men-clothing.jpg 848w" sizes="(max-width: 768px) 33vw, 200px" width="200" height="300" alt="Men Clothing" loading="lazy" decoding="async"></span>
           <span class="arch-name">Men Clothing</span>
         </button>
         <button type="button" class="arch-card" data-value="Footwear" onclick="filterCategory('Footwear')">
-          <span class="arch"><img src="footwear.jpg" srcset="footwear-mobile.jpg 450w, footwear.jpg 848w" sizes="(max-width: 768px) 33vw, 200px" width="200" height="300" alt="Footwear" loading="lazy" decoding="async"></span>
+          <span class="arch"><img src="footwear.jpg" fetchpriority="low" srcset="footwear-mobile.jpg 450w, footwear.jpg 848w" sizes="(max-width: 768px) 33vw, 200px" width="200" height="300" alt="Footwear" loading="lazy" decoding="async"></span>
           <span class="arch-name">Footwear</span>
         </button>
       </div>
@@ -564,18 +542,6 @@
           <span class="arch"><img src="men-shoes.jpg" width="200" height="300" alt="Men Shoes" loading="lazy" decoding="async"></span>
           <span class="arch-name">Men Shoes</span>
         </button>
-      </div>
-    </section>
-
-    <section class="section signature" id="signature" hidden>
-      <div class="heading">
-        <h2>Signature Pieces</h2>
-        <p>Featured styles from our collection.</p>
-      </div>
-      <div class="sig-stage">
-        <button type="button" class="icon-btn sig-arrow sig-prev" id="sigPrev" aria-label="Previous product">&#8249;</button>
-        <div class="sig-track" id="sigTrack"></div>
-        <button type="button" class="icon-btn sig-arrow sig-next" id="sigNext" aria-label="Next product">&#8250;</button>
       </div>
     </section>
 
@@ -683,7 +649,6 @@
     </div>
   </dialog>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const supabaseUrl = "https://iuturwbelrhwtdijuesg.supabase.co";
     const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1dHVyd2JlbHJod3RkaWp1ZXNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4MjEzNDYsImV4cCI6MjEwNzM5NzM0Nn0.yW9_YWocaIPeL0rqy5mtnKZo5qWzHDTMDyCpjS2j_FE";
@@ -1375,77 +1340,8 @@ let storeProducts = [];
       });
     })();
 
-    /* ---------- Signature Pieces ---------- */
-    const signature = (function () {
-      const section = document.getElementById("signature");
-      const track = document.getElementById("sigTrack");
-      let cards = [];
-      let current = 1;
-      let visible = false;
-      let holdUntil = 0;
-
-      const leftFor = card => card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
-
-      function go(index, smooth) {
-        if (!cards.length) return;
-        current = (index + cards.length) % cards.length;
-        track.scrollTo({ left: leftFor(cards[current]), behavior: smooth && !reducedMotion ? "smooth" : "auto" });
-        mark();
-      }
-
-      // The card nearest the middle is shown larger and brighter
-      function mark() {
-        const middle = track.scrollLeft;
-        let best = 0;
-        cards.forEach((card, i) => {
-          if (Math.abs(leftFor(card) - middle) < Math.abs(leftFor(cards[best]) - middle)) best = i;
-        });
-        cards.forEach((card, i) => card.classList.toggle("is-center", i === best));
-        return best;
-      }
-
-      let frame = 0;
-      track.addEventListener("scroll", () => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(mark);
-      }, { passive: true });
-
-      const hold = () => { holdUntil = Date.now() + 6000; };
-      ["touchstart", "pointerdown", "wheel", "mousemove", "focusin"].forEach(name => track.addEventListener(name, hold, { passive: true }));
-      document.getElementById("sigPrev").addEventListener("click", () => { hold(); go(mark() - 1, true); });
-      document.getElementById("sigNext").addEventListener("click", () => { hold(); go(mark() + 1, true); });
-
-      if ("IntersectionObserver" in window) {
-        new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: 0.4 }).observe(track);
-      }
-      if (!reducedMotion) {
-        setInterval(() => {
-          if (visible && !document.hidden && Date.now() > holdUntil) go(mark() + 1, true);
-        }, 3200);
-      }
-      window.addEventListener("resize", () => go(current, false));
-
-      return {
-        // Pinned products come first in the list, so they lead this slider
-        build(products) {
-          const picks = products.filter(p => !same(p.stock, "Out of Stock") && p.imageUrls && p.imageUrls[0]).slice(0, 10);
-          if (picks.length < 3) return;
-          track.innerHTML = picks.map(p => `
-            <a class="sig-card" href="${PRODUCT_PAGE}?id=${safeText(p.id)}" onclick="cardClick(event, '${safeText(p.id)}')">
-              <span class="sig-img"><img src="${safeText(p.imageUrls[0])}" alt="" width="250" height="350" loading="lazy" decoding="async"></span>
-              <span class="sig-name">${safeText(p.name)}</span>
-              <span class="sig-price">${money(p.price)}</span>
-            </a>`).join("");
-          cards = Array.from(track.children);
-          section.hidden = false;
-          requestAnimationFrame(() => go(1, false));
-        }
-      };
-    })();
-
     /* ---------- Products from Supabase ---------- */
     const CACHE_KEY = "faryal_supabase_products_v9";
-    let storeSupabase = null;
 
     function loadProductsWithPinnedFirst(items) {
       return [...(items || [])].sort((a, b) => {
@@ -1478,25 +1374,18 @@ let storeProducts = [];
             cleanPath = cleanPath.substring(8);
           }
 
-          const { data: publicData } = storeSupabase
-            .storage
-            .from("Product")
-            .getPublicUrl(cleanPath);
-
-          if (publicData && publicData.publicUrl) {
-            imageUrls.push(publicData.publicUrl);
-          }
+          imageUrls.push(encodeURI(`${supabaseUrl}/storage/v1/object/public/Product/${cleanPath}`));
         }
         return { ...p, imageUrls };
       });
     }
 
     async function fetchProducts() {
-      const { data, error } = await storeSupabase
-        .from("products")
-        .select("*")
-        .order("id", { ascending: false });
-      if (error) throw error;
+      const response = await fetch(`${supabaseUrl}/rest/v1/products?select=*&order=id.desc`, {
+        headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
+      });
+      if (!response.ok) throw new Error("Database answered " + response.status);
+      const data = await response.json();
       const products = loadProductsWithPinnedFirst(buildImageUrls(data));
       try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(products)); } catch (error) { /* storage full or blocked */ }
       return products;
@@ -1515,7 +1404,6 @@ let storeProducts = [];
     function showProducts() {
       updatePriceAnswer();
       buildChips();
-      signature.build(storeProducts);
       renderStoreProducts();
     }
 
@@ -1529,7 +1417,6 @@ let storeProducts = [];
 
     async function loadProducts() {
       try {
-        storeSupabase = window.supabase.createClient(supabaseUrl, supabaseKey);
         let cached = null;
         try { cached = JSON.parse(sessionStorage.getItem(CACHE_KEY)); } catch (error) { cached = null; }
         checkUrlParameters();
@@ -1549,12 +1436,45 @@ let storeProducts = [];
       }
     }
 
-    loadProducts();
+    // Products start once the top pictures are in, or as soon as the visitor does something
+    (function () {
+      let started = false;
+      const start = () => {
+        if (started) return;
+        started = true;
+        loadProducts();
+      };
+      let saved = null;
+      try { saved = sessionStorage.getItem(CACHE_KEY); } catch (error) { saved = null; }
+      if (saved || location.search || location.hash || document.readyState === "complete") return start();
+      window.addEventListener("load", start);
+      ["pointerdown", "keydown", "scroll"].forEach(name => window.addEventListener(name, start, { once: true, passive: true }));
+      setTimeout(start, 2500);
+    })();
 
-    // Defer third-party analytics & marketing tags slightly after page load
-    window.addEventListener("load", () => {
-      if (window.IS_PREVIEW) return;
-      setTimeout(() => {
+    // The social icons in the footer load when the visitor gets close to them
+    (function () {
+      const load = () => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css";
+        document.head.appendChild(link);
+      };
+      if (!("IntersectionObserver" in window)) return load();
+      const watcher = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        watcher.disconnect();
+        load();
+      }, { rootMargin: "400px" });
+      watcher.observe(document.querySelector("footer"));
+    })();
+
+    // Google, Meta and TikTok: at the first tap or scroll, otherwise 5 seconds after the page loads
+    (function () {
+      let started = false;
+      function startTracking() {
+        if (started || window.IS_PREVIEW) return;
+        started = true;
         // Google Analytics (gtag.js)
         const gtagScript = document.createElement("script");
         gtagScript.async = true;
@@ -1585,8 +1505,16 @@ let storeProducts = [];
           ttq.load("DC4RCUBC77U703IGP32G");
           ttq.page();
         }(window, document, "ttq");
-      }, 1500);
-    });
+      }
+      // "capture" starts the pixels before an Add to Bag tap is counted
+      ["pointerdown", "keydown", "touchstart", "wheel"].forEach(name =>
+        window.addEventListener(name, startTracking, { once: true, passive: true, capture: true }));
+      // only the page itself scrolling counts, not a moving strip inside it
+      window.addEventListener("scroll", startTracking, { once: true, passive: true });
+      const later = () => setTimeout(startTracking, 5000);
+      if (document.readyState === "complete") later();
+      else window.addEventListener("load", later);
+    })();
   </script>
   <script>if (window.IS_PREVIEW) document.querySelectorAll('a[href="cart.html"]').forEach(a => { a.href = "cart-new.html"; });</script>
 </body>
