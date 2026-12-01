@@ -1,24 +1,21 @@
 # Faryal Exclusive
 
-> Faryal Exclusive is Pakistan's premier online shopping and lifestyle destination, offering luxury Pakistani fashion, wedding and festive collections, premium branded suits, men's and women's apparel, makeup, skincare, footwear, accessories, and home essentials.
+> Faryal Exclusive is an online store selling Pakistani women's clothing and footwear, with nationwide delivery in Pakistan. Prices are in Pakistani rupees (PKR).
 
-## Overview
-- **Website URL:** https://www.faryalexclusive.com
-- **Brand Name:**(Faryal Exclusive)
-- **Target Audience:** Fashion enthusiasts across Pakistan looking for luxury wear, wedding edits, and daily lifestyle essentials.
+## Ordering
+- Delivery charge: Rs. 250
+- Payment: Cash on Delivery or Easypaisa
+- Cash on Delivery orders also pay a Rs. 100 COD tax (government fee)
+- 7-day return and exchange
+- Contact on WhatsApp: https://wa.me/message/FCLR2FNZDITIG1
 
-## Core Categories & Collections
-- **Women & Men Clothing:** Unstitched, Ready-to-Wear, Three Piece, Two Piece, Shalwar Kameez.
-- **Seasonal & Wedding Collections:** Wedding Collection, Festive Collection, Summer Collection, Winter Collection.
-- **Beauty & Care:** Face Makeup, Eye Makeup, Lips, Nails, Cleansers, Serums, Moisturizers, Sun Protection.
-- **Accessories & Footwear:** Jewelry, Bags & Purses, Hair Accessories, Heels, Block Heels, Flats, Men Shoes.
-- **Home Essentials:** Premium Bed Sheets.
+## Pages
+- [Home](https://www.faryalexclusive.com/)
+- [All products and current prices](https://www.faryalexclusive.com/catalog)
+- [Product page list](https://www.faryalexclusive.com/sitemap-products.xml)
 
-## Curated Brands & Quality
-- Features high-end Pakistani designer aesthetics and premium fabrics (Chiffon, Organza, Jamawar, Addawork, and Sequence work).
-- Dedicated online shopping platform with secure ordering, fast delivery across Pakistan, and active Meta Pixel tracking.
-
-## Main Pages & Links
-- [Home Store](https://www.faryalexclusive.com/)
-- [Shopping Cart](https://www.faryalexclusive.com/cart.html)
-- [Product Catalog](https://www.faryalexclusive.com/product.html)
+## Official profiles
+- Instagram: https://www.instagram.com/faryalexclusive26
+- TikTok: https://tiktok.com/@faryalexclucive
+- Facebook: https://www.facebook.com/share/1AY1t4yX2f/
+- WhatsApp Channel: https://whatsapp.com/channel/0029VbDOC5KI7BeFDOmc0b1Z
