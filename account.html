@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account | Faryal Exclusive</title>
+<meta name="description" content="Sign in or create your Faryal Exclusive account to check out faster.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<meta property="og:site_name" content="Faryal Exclusive"><meta property="og:type" content="website">
+<meta property="og:title" content="My Account | Faryal Exclusive"><meta property="og:description" content="Sign in or create your Faryal Exclusive account to check out faster.">
+<meta property="og:image" content="https://www.faryalexclusive.com/women-clothing.jpg">
+<style>
+:root{--black:#050504;--panel:#100e0a;--gold:#f7a80c;--line:rgba(247,168,12,.38);--cream:#f8f4ed}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--black);color:var(--cream);font:400 16px/1.75 Montserrat,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.bar{max-width:880px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar a.brand{display:flex;align-items:center;gap:10px;color:var(--gold);text-decoration:none;font:700 16px Georgia,"Times New Roman",serif;letter-spacing:.1em}
+.bar img{width:38px;height:38px;border-radius:50%}
+.bar a.back{color:var(--cream);font-size:13px}
+main{max-width:880px;margin:0 auto;padding:34px 20px 60px}
+h1{font:600 clamp(28px,5vw,40px)/1.2 Georgia,"Times New Roman",serif;color:var(--gold);margin:0 0 6px}
+h2{font:600 21px/1.3 Georgia,"Times New Roman",serif;color:var(--gold);margin:34px 0 8px}
+p,li{color:#e9e4da}li{margin:6px 0}a{color:var(--gold)}
+.meta{color:#bdb6a8;font-size:14px;margin:0 0 20px}
+footer{border-top:1px solid var(--line);text-align:center;padding:24px 20px;font-size:13px;color:#bdb6a8}
+footer a{margin:0 8px}
+.btn{display:inline-block;background:var(--gold);color:var(--black);padding:12px 26px;border-radius:30px;font-weight:700;text-decoration:none;margin-top:10px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.card{max-width:440px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 22px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;background:#000;border-radius:30px;padding:4px}
+.tabs button{flex:1;border:0;background:none;color:var(--cream);padding:10px;border-radius:26px;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--black)}
+label{display:block;font-size:13px;margin:14px 0 6px;color:#e9e4da}
+input{width:100%;background:#000;color:var(--cream);border:1px solid #3b3326;border-radius:10px;padding:13px 14px;font:inherit;font-size:16px}
+input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+button.go{width:100%;margin-top:20px;border:0;background:var(--gold);color:var(--black);padding:14px;border-radius:30px;font:700 14px Montserrat,system-ui,sans-serif;cursor:pointer}
+button.go:disabled{opacity:.6;cursor:default}
+button.lnk{background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:6px 0;margin-top:10px}
+.msg{margin-top:14px;font-size:14px;min-height:20px}.err{color:#ff9b8a}.ok{color:#9be3a8}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+h1{text-align:center}.sub{text-align:center;color:#bdb6a8;margin:0 0 22px;font-size:14px}
+.who p{margin:6px 0}.who strong{color:var(--gold)}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="/"><img src="/logo-mobile.png" width="38" height="38" alt="Faryal Exclusive logo">FARYAL EXCLUSIVE</a><a class="back" href="/">&larr; Back to shop</a></div></header>
+<main>
+<h1>My Account</h1>
+<p class="sub">Save your details so checkout is faster next time.</p>
+<div class="card" id="card">
+ <p id="loading">Loading&hellip;</p>
+
+ <div id="guest" hidden>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button><button type="button" role="tab" id="tabUp" aria-selected="false">Create account</button></div>
+
+  <form id="formIn" novalidate>
+   <label for="inEmail">Email</label><input id="inEmail" type="email" autocomplete="email" required>
+   <label for="inPass">Password</label><input id="inPass" type="password" autocomplete="current-password" required>
+   <button class="go" type="submit">Sign in</button>
+   <button class="lnk" type="button" id="forgot">Forgot password?</button>
+  </form>
+
+  <form id="formUp" novalidate hidden>
+   <label for="upName">Full name</label><input id="upName" type="text" autocomplete="name" required>
+   <label for="upPhone">Mobile number</label><input id="upPhone" type="tel" autocomplete="tel" placeholder="03XXXXXXXXX" required>
+   <label for="upEmail">Email</label><input id="upEmail" type="email" autocomplete="email" required>
+   <label for="upPass">Password (at least 8 characters)</label><input id="upPass" type="password" autocomplete="new-password" minlength="8" required>
+   <div class="hp" aria-hidden="true"><label>Leave empty<input id="upHp" type="text" tabindex="-1" autocomplete="off"></label></div>
+   <button class="go" type="submit">Create account</button>
+   <p style="font-size:12px;color:#bdb6a8;margin:12px 0 0">By creating an account you agree to our <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>.</p>
+  </form>
+ </div>
+
+ <div id="member" class="who" hidden>
+  <p>Signed in as</p>
+  <p><strong id="mName"></strong></p>
+  <p id="mEmail"></p><p id="mPhone"></p>
+  <p style="font-size:13px;color:#bdb6a8;margin-top:16px">Your name, phone and email are filled in for you at checkout.</p>
+  <a class="btn" href="/" style="display:block;text-align:center">Continue shopping</a>
+  <button class="lnk" type="button" id="out">Sign out</button>
+ </div>
+
+ <div class="msg" id="msg" role="status" aria-live="polite"></div>
+</div>
+</main>
+<footer><a href="/">Home</a><a href="/catalog">All products</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms and Conditions</a><p>&copy; 2026 FARYAL EXCLUSIVE</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var sb = window.supabase ? window.supabase.createClient("https://iuturwbelrhwtdijuesg.supabase.co", "sb_publishable_T9KQDQuceL5WH08Zr0GypA_7i9qPjSz") : null;
+  var opened = Date.now();
+  function say(t, ok) { var m = $("msg"); m.textContent = t || ""; m.className = "msg " + (t ? (ok ? "ok" : "err") : ""); }
+  function nice(e) {
+    var t = (e && e.message || "").toLowerCase();
+    if (t.indexOf("invalid login") > -1) return "Email or password is not correct.";
+    if (t.indexOf("already") > -1) return "An account with this email already exists. Please sign in.";
+    if (t.indexOf("not confirmed") > -1) return "Please confirm your email first. Check your inbox.";
+    if (t.indexOf("rate") > -1 || t.indexOf("seconds") > -1) return "Too many tries. Please wait a few minutes and try again.";
+    if (t.indexOf("password") > -1) return "Password must be at least 8 characters.";
+    return "Something went wrong. Please try again.";
+  }
+  function show(user) {
+    $("loading").hidden = true;
+    $("guest").hidden = !!user; $("member").hidden = !user;
+    if (user) {
+      var m = user.user_metadata || {};
+      $("mName").textContent = m.full_name || "Customer"; $("mEmail").textContent = user.email || ""; $("mPhone").textContent = m.phone || "";
+    }
+  }
+  function tab(up) {
+    $("tabIn").setAttribute("aria-selected", String(!up)); $("tabUp").setAttribute("aria-selected", String(up));
+    $("formIn").hidden = up; $("formUp").hidden = !up; say("");
+  }
+  $("tabIn").onclick = function () { tab(false); }; $("tabUp").onclick = function () { tab(true); };
+  if (!sb) { $("loading").textContent = "Could not connect. Please refresh the page and try again."; return; }
+  sb.auth.getSession().then(function (r) { show(r.data && r.data.session ? r.data.session.user : null); });
+
+  $("formIn").addEventListener("submit", function (e) {
+    e.preventDefault(); var em = $("inEmail").value.trim(), pw = $("inPass").value;
+    if (!/^\S+@\S+\.\S+$/.test(em) || !pw) return say("Enter your email and password.");
+    var b = e.target.querySelector(".go"); b.disabled = true; say("");
+    sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
+      b.disabled = false;
+      if (r.error) return say(nice(r.error));
+      show(r.data.user); say("");
+    });
+  });
+  $("formUp").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if ($("upHp").value || Date.now() - opened < 3000) return say("Please check your details and try again.");
+    var name = $("upName").value.trim(), ph = $("upPhone").value.replace(/[\s\-()]/g, ""), em = $("upEmail").value.trim(), pw = $("upPass").value;
+    if (name.length < 3) return say("Please enter your full name.");
+    if (!/^(\+92|0092|92|0)3\d{9}$/.test(ph)) return say("Please enter a valid mobile number, for example 03XXXXXXXXX.");
+    if (!/^\S+@\S+\.\S+$/.test(em)) return say("Please enter a valid email.");
+    if (pw.length < 8) return say("Password must be at least 8 characters.");
+    var b = e.target.querySelector(".go"); b.disabled = true; say("");
+    sb.auth.signUp({ email: em, password: pw, options: { data: { full_name: name, phone: ph }, emailRedirectTo: location.origin + "/account.html" } }).then(function (r) {
+      b.disabled = false;
+      if (r.error) return say(nice(r.error));
+      if (r.data.session) { show(r.data.user); say(""); }
+      else say("Account created. We sent a confirmation link to your email. Open it, then sign in here.", true);
+    });
+  });
+  $("forgot").onclick = function () {
+    var em = $("inEmail").value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(em)) return say("Type your email above first, then tap Forgot password.");
+    sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + "/account.html" }).then(function (r) {
+      say(r.error ? nice(r.error) : "If this email has an account, a reset link is on its way.", !r.error);
+    });
+  };
+  $("out").onclick = function () { sb.auth.signOut().then(function () { show(null); say("You are signed out.", true); }); };
+  sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") { var p = prompt("Type your new password (at least 8 characters)"); if (p && p.length >= 8) sb.auth.updateUser({ password: p }).then(function (r) { say(r.error ? nice(r.error) : "Password changed.", !r.error); }); } });
+})();
+</script>
+<script src="/site.js" defer></script>
+</body>
+</html>
