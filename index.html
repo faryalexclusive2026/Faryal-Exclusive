@@ -691,7 +691,7 @@ let storeProducts = [];
     function cardClick(event, productId) {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
-      openProduct(productId);
+      window.location.href = `${PRODUCT_PAGE}?id=${encodeURIComponent(productId)}`;
     }
 
     /* ---------- Rise on scroll ---------- */
@@ -1290,6 +1290,11 @@ let storeProducts = [];
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       window.location.replace(event.currentTarget.href);
+    });
+
+    // Tapping the photo in the side panel also opens the full product page
+    document.getElementById("pvBody").addEventListener("click", event => {
+      if (event.target.closest(".pv-gallery img")) window.location.href = document.getElementById("pvFull").href;
     });
 
     function addFromPanel() {
