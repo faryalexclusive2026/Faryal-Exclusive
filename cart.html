@@ -228,6 +228,8 @@ gtag('js', new Date());
           <label for="transactionId">Transaction ID *</label>
           <input id="transactionId" name="transactionId" type="text" placeholder="Enter transaction ID">
         </div>
+            <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Leave this empty<input id="hpWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+            <p style="font-size:12px;opacity:.8;margin:6px 0 12px">By placing your order you agree to our <a href="terms.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Terms and Conditions</a> and <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy Policy</a>.</p>
             <button type="submit" class="btn wide" id="placeOrderBtn">Place Order</button>
           </div>
         </div>
@@ -266,6 +268,7 @@ gtag('js', new Date());
         <a href="https://tiktok.com/@faryalexclucive" target="_blank" rel="noopener" title="TikTok" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
         <a href="https://whatsapp.com/channel/0029VbDOC5KI7BeFDOmc0b1Z" target="_blank" rel="noopener" title="WhatsApp Channel" aria-label="WhatsApp Channel"><i class="fa-brands fa-whatsapp"></i></a>
       </div>
+      <p class="footer-links" style="margin:12px 0 0;font-size:12px"><a href="privacy.html" style="color:inherit">Privacy Policy</a> &nbsp;·&nbsp; <a href="terms.html" style="color:inherit">Terms and Conditions</a></p>
       <p class="footer-copy">© 2026 FARYAL EXCLUSIVE · ALL RIGHTS RESERVED</p>
     </div>
   </footer>
@@ -392,6 +395,7 @@ gtag('js', new Date());
       if (input.checked) setTimeout(() => input.dispatchEvent(new Event("change")), 0);
     });
 
+    const FORM_OPENED = Date.now();
     document.getElementById("checkoutForm").addEventListener("submit", async function (event) {
 
       event.preventDefault();
@@ -405,6 +409,18 @@ gtag('js', new Date());
         alert("Could not connect. Please refresh the page and try again.");
         return;
       }
+
+      /* spam protection and form checks */
+      if (document.getElementById("hpWebsite").value) return;
+      if (Date.now() - FORM_OPENED < 4000) { alert("Please check your details and try again."); return; }
+      const lastOrder = Number(localStorage.getItem("fx_last_order") || 0);
+      if (Date.now() - lastOrder < 60000) { alert("Your order was just placed. Please wait a minute before placing another."); return; }
+      const nameCheck = document.getElementById("customerName").value.trim();
+      const phoneDigits = document.getElementById("customerPhone").value.replace(/[\s\-()]/g, "");
+      if (nameCheck.length < 3) { alert("Please enter your full name."); document.getElementById("customerName").focus(); return; }
+      if (!/^(\+92|0092|92|0)3\d{9}$/.test(phoneDigits)) { alert("Please enter a valid mobile number, for example 03XXXXXXXXX."); document.getElementById("customerPhone").focus(); return; }
+      if (document.getElementById("customerAddress").value.trim().length < 10) { alert("Please enter your full delivery address."); document.getElementById("customerAddress").focus(); return; }
+      if (document.querySelector('input[name="paymentMethod"]:checked').value === "Easypaisa" && document.getElementById("transactionId").value.trim().length < 6) { alert("Please enter the Easypaisa transaction ID."); document.getElementById("transactionId").focus(); return; }
 
       const placeBtn = document.getElementById("placeOrderBtn");
       placeBtn.textContent = "Processing Order...";
@@ -452,6 +468,7 @@ gtag('js', new Date());
 
       const orderRef = transactionId || ("ORD-" + Date.now());
 
+      try { localStorage.setItem("fx_last_order", String(Date.now())); } catch (e) {}
       // Meta Pixel: Purchase
       if (typeof fbq === "function") {
         fbq("track", "Purchase", {
@@ -494,5 +511,6 @@ gtag('js', new Date());
     // Show the current bag when the customer comes back with the back button
     window.addEventListener("pageshow", event => { if (event.persisted) loadCart(); });
   </script>
+  <script src="site.js" defer></script>
 </body>
 </html>
