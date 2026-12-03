@@ -145,9 +145,6 @@
     .hero-copy p { font-size: 14px; line-height: 1.8; max-width: 36ch; margin: 18px 0 26px; }
     .looks { flex: 0 1 calc(var(--hero-h) * 1.62); min-width: 0; display: flex; align-items: center; justify-content: center; gap: 2.2%; }
     .looks { position: relative; }
-    .walk { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; filter: contrast(1.18) brightness(.93); transition: opacity .9s ease; -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect; }
-    .hero.walking .walk { opacity: 1; }
-    .hero.walking .look { opacity: 0; transition: opacity .9s ease; }
     .look { translate: calc(var(--mx, 0) * var(--depth) * 1px) calc(var(--my, 0) * var(--depth) * .6px + var(--sy, 0) * var(--lift) * 1px); transition: translate .35s ease-out; }
     .look-center { width: 38%; position: relative; z-index: 2; --depth: 7; --lift: -.04; }
     .look-left, .look-right { width: 29%; --depth: -15; --lift: -.13; }
@@ -381,6 +378,46 @@
       .trust-item svg { width: 18px; height: 18px; }
     }
 
+
+    /* ---------- Hero upgrade: fuller, brighter, moving ---------- */
+    .hero-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .hero-word { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font: 700 clamp(120px, 19vw, 340px)/1 "Playfair Display", serif; letter-spacing: .06em; color: transparent; -webkit-text-stroke: 1px rgba(247, 168, 12, .16); white-space: nowrap; animation: drift 24s ease-in-out infinite alternate; }
+    .hero-arch { position: absolute; right: 12%; bottom: -2%; height: 104%; width: auto; max-width: 46%; opacity: .55; }
+    .hero-arch path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s var(--ease) .5s forwards; }
+    .sp { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px 3px rgba(247, 168, 12, .6); opacity: 0; animation: twinkle 5s ease-in-out infinite; }
+    .s1 { left: 8%; top: 22%; } .s2 { left: 30%; top: 78%; animation-delay: 1.2s; } .s3 { left: 52%; top: 12%; animation-delay: 2.4s; } .s4 { right: 8%; top: 36%; animation-delay: 3.1s; } .s5 { right: 22%; top: 84%; animation-delay: 4s; }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-copy h2 { background: linear-gradient(100deg, #f7a80c 0%, #ffe2a0 38%, #f7a80c 55%, #c98400 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gleam 7s ease-in-out 2s infinite; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn.ghost { background: transparent; color: var(--cream); border-color: rgba(247, 168, 12, .6); }
+    @media (hover: hover) { .btn.ghost:hover { background: var(--gold); color: var(--ink); } }
+    .marquee { background: var(--panel); border-top: 1px solid var(--gold-line); border-bottom: 1px solid var(--gold-line); overflow: hidden; padding: 13px 0; }
+    .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+    .marquee span { flex: none; padding: 0 26px; font: 500 14px/1 "Playfair Display", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--cream); }
+    .marquee span::after { content: "\2726"; margin-left: 52px; color: var(--gold); font-size: 11px; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+    @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+    @keyframes gleam { 0%, 60% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+    @media screen and (min-width: 1001px) {
+      .hero { --hero-h: clamp(580px, calc(100vh - 170px), 760px); background: radial-gradient(ellipse 46% 70% at 68% 55%, rgba(247, 168, 12, .26), transparent 70%), radial-gradient(ellipse 30% 50% at 6% 90%, rgba(247, 168, 12, .1), transparent 70%), var(--black); }
+      .hero-inner { max-width: 1680px; padding: 0 3% 0 6%; }
+      .hero-copy { flex: 1 1 32%; }
+      .hero-copy h2 { font-size: clamp(44px, 5vw, 84px); }
+      .hero-copy p { font-size: 16px; max-width: 34ch; }
+      .looks { flex: 0 1 calc(var(--hero-h) * 1.78); gap: 1.6%; }
+      .look-center { width: 39%; }
+      .look-left, .look-right { width: 30%; }
+    }
+    @media screen and (max-width: 1000px) {
+      .hero-word { font-size: 38vw; top: 40%; }
+      .hero-arch { right: 50%; translate: 50% 0; height: 70%; max-width: 90%; }
+      .hero-cta { justify-content: center; }
+      .hero-cta .btn.ghost { display: none; }
+      .marquee { padding: 10px 0; } .marquee span { font-size: 12px; padding: 0 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .hero-arch path { stroke-dashoffset: 0; } .sp { opacity: .8; } .hero-copy h2 { animation: none; } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -434,11 +471,16 @@
 
   <main>
     <section class="hero play" id="home">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="hero-word">EXCLUSIVE</span>
+        <svg class="hero-arch" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#f7a80c" stroke-width="1.4"><path pathLength="1" d="M20 560V230C20 110 100 30 200 8C300 30 380 110 380 230V560"/><path pathLength="1" d="M52 560V240C52 135 118 62 200 40C282 62 348 135 348 240V560" stroke-opacity=".55"/></svg>
+        <i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i><i class="sp s5"></i>
+      </div>
       <div class="hero-inner">
         <div class="hero-copy">
           <h2>Elegance in Every Detail</h2>
           <p>Pakistani clothing and footwear. Express your style with Faryal Exclusive.</p>
-          <a class="btn" href="#categories">Discover Your Style</a>
+          <div class="hero-cta"><a class="btn" href="#categories">Discover Your Style</a><a class="btn ghost" href="#products">Shop All</a></div>
         </div>
         <div class="looks">
           <div class="look look-left">
@@ -462,6 +504,7 @@
         </div>
       </div>
     </section>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Ready to Wear</span><span>Three Piece</span><span>Footwear</span><span>Men</span><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Ready to Wear</span><span>Three Piece</span><span>Footwear</span><span>Men</span></div></div>
 
     <section class="section section-dark" id="categories">
       <div class="heading">
@@ -1528,26 +1571,6 @@ let storeProducts = [];
       const later = () => setTimeout(startTracking, 5000);
       if (document.readyState === "complete") later();
       else window.addEventListener("load", later);
-    })();
-  </script>
-  <script>
-    /* Walking-models video: loads only after the page is ready, on a fast connection, and plays once over the photos */
-    (function () {
-      var hero = document.getElementById("home"), looks = hero && hero.querySelector(".looks");
-      var c = navigator.connection || {};
-      if (!looks || c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType || "") ||
-          matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      function go() {
-        var v = document.createElement("video");
-        v.className = "walk"; v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = "auto";
-        v.setAttribute("aria-hidden", "true"); v.setAttribute("tabindex", "-1");
-        v.src = matchMedia("(max-width: 768px)").matches ? "models-walk-mobile.mp4" : "models-walk.mp4";
-        v.addEventListener("playing", function () { hero.classList.add("walking"); }, { once: true });
-        looks.appendChild(v);
-        var p = v.play(); if (p && p.catch) p.catch(function () { v.remove(); });
-      }
-      function later() { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(go, { timeout: 3000 }); }
-      if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
     })();
   </script>
   <script>if (window.IS_PREVIEW) document.querySelectorAll('a[href="cart.html"]').forEach(a => { a.href = "cart-new.html"; });</script>
