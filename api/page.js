@@ -99,7 +99,7 @@ td+td{white-space:nowrap}
 <main>
 ${body}
 </main>
-<footer><a href="/">${NAME}</a><a href="/catalog">All products</a><a href="${WHATSAPP}">Contact on WhatsApp</a></footer>
+<footer><a href="/">${NAME}</a><a href="/catalog">All products</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms</a><a href="${WHATSAPP}">Contact on WhatsApp</a></footer>
 </body>
 </html>`;
 }
