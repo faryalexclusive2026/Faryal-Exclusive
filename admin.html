@@ -163,7 +163,7 @@ input[type=file]{display:none}
         </div>
 
         <div class="field">
-          <label>Product pictures (multiple — auto-compressed to max 150 KB)</label>
+          <label>Product pictures (multiple — automatically converted to WebP, max 150 KB each)</label>
           <div class="drop">Select 3–4 photos or more<br><label for="photos">Browse photos</label><input id="photos" type="file" accept="image/*" multiple></div>
           <div class="previews" id="previews"></div>
         </div>
@@ -309,10 +309,9 @@ function addKeyword(keyword) {
   }
 }
 
-// Compress image to <= 150 KB while keeping resolution sharp for embroidery details
+// Convert every photo (JPG, PNG, ...) to WebP and keep it at 150 KB or less, with sharp detail for embroidery
 async function shrinkImageSizeOnly(file, maxKB = 150) {
   const maxBytes = maxKB * 1024;
-  if (file.size <= maxBytes) return file;
 
   const img = await new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -322,40 +321,42 @@ async function shrinkImageSizeOnly(file, maxKB = 150) {
     i.src = url;
   });
 
-  let width = img.width;
-  let height = img.height;
+  let width = img.naturalWidth || img.width;
+  let height = img.naturalHeight || img.height;
   const maxDim = 1400;
-
   if (width > maxDim || height > maxDim) {
-    if (width > height) {
-      height = Math.round((height * maxDim) / width);
-      width = maxDim;
-    } else {
-      width = Math.round((width * maxDim) / height);
-      height = maxDim;
-    }
+    const scale = maxDim / Math.max(width, height);
+    width = Math.round(width * scale);
+    height = Math.round(height * scale);
   }
 
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
   const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, width, height);
+  const toBlob = (type, q) => new Promise(resolve => canvas.toBlob(resolve, type, q));
+  let best = null;
 
-  let quality = 0.85;
-  let blob = null;
+  // If the browser cannot write WebP, fall back to JPEG so the upload still works
+  for (let round = 0; round < 4; round++) {
+    canvas.width = width;
+    canvas.height = height;
+    ctx.fillStyle = '#ffffff';            // PNG transparency becomes white
+    ctx.fillRect(0, 0, width, height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, width, height);
 
-  for (let step = 0; step < 10; step++) {
-    blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-    if (blob && blob.size <= maxBytes) {
-      return blob;
+    let quality = 0.85;
+    for (let step = 0; step < 10; step++) {
+      let blob = await toBlob('image/webp', quality);
+      if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg', quality);
+      if (blob) best = blob;
+      if (blob && blob.size <= maxBytes) return blob;
+      quality = Math.max(0.30, Number((quality - 0.06).toFixed(2)));
     }
-    quality = Math.max(0.30, Number((quality - 0.06).toFixed(2)));
+    width = Math.round(width * 0.85);     // still too big: make it a little smaller and try again
+    height = Math.round(height * 0.85);
   }
-
-  return blob || file;
+  return best || file;
 }
 
 $('photos').addEventListener('change', async function () {
@@ -366,28 +367,29 @@ $('photos').addEventListener('change', async function () {
   const reducedList = [];
   const stillLargeList = [];
 
-  $('status').textContent = 'Checking photo size (target: max 150 KB)...';
+  $('status').textContent = 'Converting photos to WebP (max 150 KB)...';
 
   for (const f of selectedFiles) {
-    if (f.size > maxBytes) {
-      const oldKB = Math.round(f.size / 1024);
-      const smallerBlob = await shrinkImageSizeOnly(f, limitKB);
-      const newKB = Math.round(smallerBlob.size / 1024);
-
-      if (smallerBlob.size <= maxBytes) {
-        processedFiles.push(smallerBlob);
-        reducedList.push(`${f.name} (${oldKB} KB → ${newKB} KB)`);
-      } else {
-        stillLargeList.push(`${f.name} (${newKB} KB)`);
-      }
+    const oldKB = Math.round(f.size / 1024);
+    let smallerBlob;
+    try {
+      smallerBlob = await shrinkImageSizeOnly(f, limitKB);
+    } catch (err) {
+      stillLargeList.push(f.name + ' (could not be read)');
+      continue;
+    }
+    const newKB = Math.round(smallerBlob.size / 1024);
+    if (smallerBlob.size <= maxBytes) {
+      processedFiles.push(smallerBlob);
+      reducedList.push(`${f.name} (${oldKB} KB → ${newKB} KB, WebP)`);
     } else {
-      processedFiles.push(f);
+      stillLargeList.push(`${f.name} (${newKB} KB)`);
     }
   }
 
   if (reducedList.length > 0) {
     alert(
-      'یہ تصویر/تصاویر 150 KB سے بڑی تھیں، تفصیل برقرار رکھتے ہوئے سائز 150 KB تک کم کر دیا گیا ہے:\n' +
+      'تصاویر WebP میں بدل دی گئی ہیں اور سائز 150 KB تک ہے:\n' +
       reducedList.join('\n')
     );
   }
@@ -789,7 +791,7 @@ function render() {
                      '<p>PKR ' + esc(p.price) + ' · ' + esc(p.stock) + '</p>' +
                      '<p style="color:#8b4357;">Colors: ' + colorsHtml + '</p>' +
                      '<p style="color:#2b6cb0;">Sizes: ' + esc(p.sizes || 'None') + '</p>' +
-                     '<p>' + esc(p.description) + '</p>' +
+                     '<p style="white-space:pre-line;">' + esc(p.description) + '</p>' +
                      '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">' +
                      '<button class="btn secondary" type="button" onclick="togglePinProduct(\'' + p.id + '\', ' + Boolean(p.is_pinned) + ')">' +
                        (p.is_pinned ? 'Unpin' : 'Pin Top') +
@@ -979,11 +981,11 @@ $('form').onsubmit = async (e) => {
 
     for (let i = 0; i < photos.length; i++) {
       const file = photos[i];
-      const isCompressedJpeg = !(file instanceof File) && file.type === 'image/jpeg';
+      const compressedExt = file.type === 'image/webp' ? '.webp' : (file.type === 'image/jpeg' ? '.jpg' : '');
       const cleanBase = (file.name || `photo_${i + 1}`)
         .replace(/\.[^/.]+$/, '')
         .replace(/[^\w.-]/g, '_');
-      const ext = isCompressedJpeg ? '.jpg' : '';
+      const ext = (file instanceof File) ? '' : compressedExt;
       const path = 'products/' + targetId + '/' + Date.now() + '-' + i + '-' + cleanBase + ext;
 
       const { data, error } = await supabaseClient
