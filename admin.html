@@ -74,6 +74,25 @@ input[type=file]{display:none}
 .order-item-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #eee}
 .order-item-img{width:50px;height:65px;object-fit:cover;border-radius:5px;border:1px solid #ddd}
 
+/* Bulk edit & offers */
+.bulk-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:20px;align-items:start}
+.bulk-actions{position:sticky;top:10px}
+.bulk-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.bulk-filters input,.bulk-filters select{padding:9px;font-size:13px}
+.bulk-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.bulk-row{display:grid;grid-template-columns:26px 44px 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid #eadfdb;border-radius:9px;margin:6px 0;background:#fff}
+.bulk-row.sel{background:#fbf3f5;border-color:#b98b98}
+.bulk-row input[type=checkbox]{width:18px;height:18px;padding:0}
+.bulk-row img{width:44px;height:56px;object-fit:cover;border-radius:5px;background:#eee}
+.bulk-row .nm{font-weight:bold;font-size:13px}
+.bulk-row .sub{font-size:11px;color:#786d68}
+.bulk-row .pr{text-align:right;font-size:13px;font-weight:bold;color:#8b4357;white-space:nowrap}
+.bulk-row .pr s{color:#999;font-weight:normal;font-size:11px;display:block}
+.bulk-list{max-height:620px;overflow:auto}
+.sale-badge{background:#fde8e8;color:#a32836;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:bold;margin-left:6px}
+.warn{background:#fff7e0;border:1px solid #e6c766;border-radius:8px;padding:12px;font-size:13px;line-height:1.5;margin:10px 0}
+.warn pre{background:#fff;border:1px solid #eadfdb;padding:8px;border-radius:6px;white-space:pre-wrap;font-size:12px;margin:8px 0}
+@media(max-width:760px){.bulk-grid{grid-template-columns:1fr}.bulk-filters{grid-template-columns:1fr 1fr}.bulk-actions{position:static}}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
 </style>
 </head>
@@ -104,6 +123,7 @@ input[type=file]{display:none}
 <div class="nav-tabs" id="adminNav" style="display:none;">
   <button class="nav-btn active" id="tabProductsBtn" onclick="switchTab('products')">Manage Products</button>
   <button class="nav-btn" id="tabOrdersBtn" onclick="switchTab('orders')">Received Orders <span id="ordersBadge">(0)</span></button>
+  <button class="nav-btn" id="tabBulkBtn" onclick="switchTab('bulk')">Bulk Edit &amp; Offers</button>
 </div>
 
 <main id="mainProducts">
@@ -159,6 +179,20 @@ input[type=file]{display:none}
             <option>Limited Stock</option>
             <option>Out of Stock</option>
           </select>
+        </div>
+
+        <div id="offerFields" style="display:none;">
+          <div class="two">
+            <div class="field">
+              <label for="offerPercent">Offer / Discount % (0 = no offer)</label>
+              <input id="offerPercent" type="number" min="0" max="90" placeholder="e.g. 20">
+            </div>
+            <div class="field">
+              <label for="offerLabel">Offer label (optional)</label>
+              <input id="offerLabel" placeholder="e.g. Eid Sale">
+            </div>
+          </div>
+          <div class="note" id="offerPreview"></div>
         </div>
 
         <div class="two">
@@ -272,6 +306,55 @@ input[type=file]{display:none}
       <button class="btn secondary" onclick="loadOrders()">🔄 Refresh Orders</button>
     </div>
     <div id="ordersContainer">Loading orders...</div>
+  </div>
+</main>
+
+<main id="mainBulk" style="display:none;">
+  <h1>Bulk Edit &amp; Offers</h1>
+  <p>Select many products at once, then change price, availability, offers, collection and more in one go.</p>
+
+  <div class="warn" id="offerSetupNote" style="display:none;">
+    <strong>Offers need a one-time database setup.</strong> Run this once in Supabase → SQL Editor:
+    <pre id="offerSql">alter table public.products add column if not exists sale_percent integer not null default 0;
+alter table public.products add column if not exists offer_label text;</pre>
+    <button type="button" class="btn secondary mini" id="copyOfferSql">Copy SQL</button>
+    After running it, refresh this page. (The website must also be updated to show sale prices.)
+  </div>
+
+  <div class="bulk-grid">
+    <section class="panel">
+      <h2>1. Choose products <span id="bulkCount" class="note"></span></h2>
+      <div class="bulk-filters">
+        <input id="bulkSearch" type="search" placeholder="Search name...">
+        <select id="bulkCategory"><option value="">All categories</option><option value="Women Clothing">Women Clothing</option><option value="Men Clothing">Men Clothing</option><option value="Footwear">Footwear</option></select>
+        <select id="bulkType"><option value="">All clothing types</option><option value="Maxis">Maxis</option><option value="Sarees">Sarees</option><option value="Two Piece">Two Piece</option><option value="Ready To Wear">Ready To Wear</option></select>
+        <select id="bulkCollection"><option value="">All collections</option><option value="Summer Collection">Summer Collection</option><option value="Winter Collection">Winter Collection</option><option value="Festive Collection">Festive Collection</option><option value="Heels">Footwear: Heels</option><option value="Block Heels">Footwear: Block Heels</option><option value="Shoes">Footwear: Shoes</option><option value="Flats">Footwear: Flats</option><option value="Men Shoes">Footwear: Men Shoes</option></select>
+        <select id="bulkStockFilter"><option value="">Any availability</option><option value="Available">Available</option><option value="Limited Stock">Limited Stock</option><option value="Out of Stock">Out of Stock</option></select>
+        <select id="bulkOfferFilter"><option value="">Offer: any</option><option value="on">On offer</option><option value="off">No offer</option></select>
+      </div>
+      <div class="bulk-bar">
+        <button type="button" class="btn secondary mini" id="bulkSelectAll">Select all shown</button>
+        <button type="button" class="btn secondary mini" id="bulkClearSel">Clear selection</button>
+        <button type="button" class="btn secondary mini" id="bulkResetFilters">Reset filters</button>
+        <strong id="bulkSelCount">0 selected</strong>
+      </div>
+      <div class="bulk-list" id="bulkList"></div>
+    </section>
+
+    <aside class="panel bulk-actions">
+      <h2>2. Choose action</h2>
+      <div class="field">
+        <label for="bulkAction">What do you want to do?</label>
+        <select id="bulkAction"></select>
+      </div>
+      <div id="bulkParams"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:normal;cursor:pointer;">
+        <input type="checkbox" id="bulkBackup" checked style="width:auto;"> Download a backup file before applying
+      </label>
+      <button type="button" class="btn primary" id="bulkApply">Apply to selected</button>
+      <div class="status" id="bulkStatus">Select products, choose an action, then press Apply.</div>
+      <p class="note">Tip: for a store-wide sale, clear the filters, press “Select all shown”, choose “Apply offer”, and set the %.</p>
+    </aside>
   </div>
 </main>
 
@@ -548,21 +631,18 @@ function showLogin() {
   $('adminNav').style.display = 'none';
   $('mainProducts').style.display = 'none';
   $('mainOrders').style.display = 'none';
+  $('mainBulk').style.display = 'none';
 }
 
 function switchTab(tab) {
-  if (tab === 'products') {
-    $('mainProducts').style.display = 'block';
-    $('mainOrders').style.display = 'none';
-    $('tabProductsBtn').classList.add('active');
-    $('tabOrdersBtn').classList.remove('active');
-  } else {
-    $('mainProducts').style.display = 'none';
-    $('mainOrders').style.display = 'block';
-    $('tabProductsBtn').classList.remove('active');
-    $('tabOrdersBtn').classList.add('active');
-    loadOrders();
-  }
+  $('mainProducts').style.display = tab === 'products' ? 'block' : 'none';
+  $('mainOrders').style.display = tab === 'orders' ? 'block' : 'none';
+  $('mainBulk').style.display = tab === 'bulk' ? 'block' : 'none';
+  $('tabProductsBtn').classList.toggle('active', tab === 'products');
+  $('tabOrdersBtn').classList.toggle('active', tab === 'orders');
+  $('tabBulkBtn').classList.toggle('active', tab === 'bulk');
+  if (tab === 'orders') loadOrders();
+  if (tab === 'bulk') renderBulk();
 }
 
 $('loginForm').onsubmit = async (e) => {
@@ -841,6 +921,7 @@ if ($('colors')) {
 }
 
 function render() {
+  syncOfferUI();
   const term = ($('listSearch').value || '').trim().toLowerCase();
   const catFilter = $('listCategory').value;
   const typeFilter = $('listType').value;
@@ -886,6 +967,10 @@ function render() {
       });
     }
 
+    const saleBadge = Number(p.sale_percent) > 0
+      ? '<span class="sale-badge">' + esc(p.sale_percent) + '% OFF' + (p.offer_label ? ' · ' + esc(p.offer_label) : '') + '</span>'
+      : '';
+
     const pinBadge = p.is_pinned
       ? '<span style="background:#f7e6b5; color:#5a3e00; padding:2px 7px; border-radius:5px; font-size:11px; font-weight:bold; margin-left:6px;">📌 Pinned (' + esc(p.pin_order ?? 99) + ')</span>'
       : '';
@@ -909,9 +994,11 @@ function render() {
     const typeLine = [p.category, p.subcategory, p.collection].filter(Boolean).map(esc).join(' › ');
 
     let info = document.createElement('div');
-    info.innerHTML = '<h3>' + esc(p.name) + pinBadge + '</h3>' +
+    info.innerHTML = '<h3>' + esc(p.name) + pinBadge + saleBadge + '</h3>' +
                      '<p>' + esc(p.brand) + (p.brand ? ' · ' : '') + typeLine + '</p>' +
-                     '<p>PKR ' + esc(p.price) + ' · ' + esc(p.stock) + '</p>' +
+                     (Number(p.sale_percent) > 0
+                       ? '<p>PKR <s>' + esc(p.price) + '</s> <strong style="color:#a32836;">' + esc(salePrice(p)) + '</strong> · ' + esc(p.stock) + '</p>'
+                       : '<p>PKR ' + esc(p.price) + ' · ' + esc(p.stock) + '</p>') +
                      '<p style="color:#8b4357;">Colors: ' + colorsHtml + '</p>' +
                      '<p style="color:#2b6cb0;">Sizes: ' + esc(p.sizes || 'None') + '</p>' +
                      '<p style="white-space:pre-line;">' + esc(p.description) + '</p>' +
@@ -938,6 +1025,254 @@ $('listReset').addEventListener('click', () => {
   $('listCollection').value = '';
   render();
 });
+
+/* ================= Offers (discount %) ================= */
+function offersSupported() {
+  return products.length > 0 && Object.prototype.hasOwnProperty.call(products[0], 'sale_percent');
+}
+function salePrice(p) {
+  const pct = Number(p.sale_percent || 0);
+  return pct > 0 ? Math.round(Number(p.price) * (100 - pct) / 100) : Number(p.price);
+}
+function updateOfferPreview() {
+  const box = $('offerPreview');
+  if (!box) return;
+  const pct = Math.min(90, Math.max(0, Number($('offerPercent').value) || 0));
+  const price = Number($('price').value) || 0;
+  box.textContent = pct > 0 && price > 0
+    ? 'Customers will see: PKR ' + Math.round(price * (100 - pct) / 100).toLocaleString('en-PK') + ' (was PKR ' + price.toLocaleString('en-PK') + ')'
+    : '';
+}
+$('offerPercent').addEventListener('input', updateOfferPreview);
+$('price').addEventListener('input', updateOfferPreview);
+
+function syncOfferUI() {
+  const box = $('offerFields');
+  if (box) box.style.display = offersSupported() ? 'block' : 'none';
+  if ($('mainBulk') && $('mainBulk').style.display === 'block') renderBulk();
+}
+
+/* ================= Bulk edit ================= */
+const bulkSelected = new Set();
+const BULK_ACTIONS = [
+  ['stock', 'Change availability'],
+  ['offer_set', 'Apply offer / discount %'],
+  ['offer_remove', 'Remove offer'],
+  ['price_set', 'Set price (exact Rs.)'],
+  ['price_inc_pct', 'Increase price by %'],
+  ['price_dec_pct', 'Decrease price by %'],
+  ['price_add', 'Add Rs. to price'],
+  ['price_sub', 'Subtract Rs. from price'],
+  ['collection', 'Move to collection / footwear type'],
+  ['type', 'Change clothing type (Women only)'],
+  ['pin', 'Pin to top'],
+  ['unpin', 'Unpin'],
+  ['delete', 'Delete selected products']
+];
+
+function bulkFiltered() {
+  const term = $('bulkSearch').value.trim().toLowerCase();
+  const cat = $('bulkCategory').value, type = $('bulkType').value, col = $('bulkCollection').value;
+  const stock = $('bulkStockFilter').value, offer = $('bulkOfferFilter').value;
+  return products.filter(p =>
+    (!cat || same(p.category, cat)) &&
+    (!type || same(p.subcategory || p.clothing_type || p.type, type)) &&
+    (!col || same(p.collection, col)) &&
+    (!stock || same(p.stock, stock)) &&
+    (!offer || (offer === 'on' ? Number(p.sale_percent) > 0 : !(Number(p.sale_percent) > 0))) &&
+    (!term || [p.name, p.brand, p.collection, p.subcategory].some(v => String(v || '').toLowerCase().includes(term)))
+  );
+}
+
+function updateBulkSelCount() {
+  $('bulkSelCount').textContent = bulkSelected.size + ' selected';
+}
+
+function renderBulk() {
+  $('offerSetupNote').style.display = (products.length && !offersSupported()) ? 'block' : 'none';
+  const valid = new Set(products.map(p => String(p.id)));
+  Array.from(bulkSelected).forEach(id => { if (!valid.has(id)) bulkSelected.delete(id); });
+
+  const rows = bulkFiltered();
+  $('bulkCount').textContent = '(' + rows.length + ' shown of ' + products.length + ')';
+  const box = $('bulkList');
+  box.innerHTML = '';
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty">No products match these filters.</div>';
+    updateBulkSelCount();
+    return;
+  }
+  rows.forEach(p => {
+    const id = String(p.id);
+    const row = document.createElement('label');
+    row.className = 'bulk-row' + (bulkSelected.has(id) ? ' sel' : '');
+    row.style.cssText = 'margin:6px 0;font-weight:normal;cursor:pointer;';
+    const hasSale = Number(p.sale_percent) > 0;
+    row.innerHTML =
+      '<input type="checkbox" ' + (bulkSelected.has(id) ? 'checked' : '') + '>' +
+      '<img src="' + esc((p.images && p.images[0]) || '') + '" alt="">' +
+      '<div><div class="nm">' + esc(p.name) + (hasSale ? '<span class="sale-badge">' + esc(p.sale_percent) + '% OFF</span>' : '') + '</div>' +
+      '<div class="sub">' + [p.category, p.subcategory, p.collection].filter(Boolean).map(esc).join(' › ') + ' · ' + esc(p.stock || '') + '</div></div>' +
+      '<div class="pr">' + (hasSale ? '<s>Rs. ' + Number(p.price).toLocaleString('en-PK') + '</s>Rs. ' + salePrice(p).toLocaleString('en-PK') : 'Rs. ' + Number(p.price).toLocaleString('en-PK')) + '</div>';
+    const cb = row.querySelector('input');
+    cb.addEventListener('change', () => {
+      if (cb.checked) bulkSelected.add(id); else bulkSelected.delete(id);
+      row.classList.toggle('sel', cb.checked);
+      updateBulkSelCount();
+    });
+    box.appendChild(row);
+  });
+  updateBulkSelCount();
+}
+
+function renderBulkParams() {
+  const act = $('bulkAction').value;
+  const box = $('bulkParams');
+  const opts = arr => arr.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('');
+  let html = '';
+  if (act === 'stock') {
+    html = '<div class="field"><label>New availability</label><select id="bulkVal">' + opts(['Available', 'Limited Stock', 'Out of Stock']) + '</select></div>';
+  } else if (act === 'offer_set') {
+    html = '<div class="field"><label>Discount % (1–90)</label><input id="bulkNum" type="number" min="1" max="90" placeholder="e.g. 20"></div>' +
+           '<div class="field"><label>Offer label (optional)</label><input id="bulkText" placeholder="e.g. Eid Sale"></div>';
+  } else if (act === 'price_set') {
+    html = '<div class="field"><label>New price (PKR)</label><input id="bulkNum" type="number" min="0" placeholder="e.g. 4500"></div>';
+  } else if (act === 'price_inc_pct' || act === 'price_dec_pct') {
+    html = '<div class="field"><label>Percent</label><input id="bulkNum" type="number" min="1" max="100" placeholder="e.g. 10"></div>';
+  } else if (act === 'price_add' || act === 'price_sub') {
+    html = '<div class="field"><label>Amount (PKR)</label><input id="bulkNum" type="number" min="1" placeholder="e.g. 500"></div>';
+  } else if (act === 'collection') {
+    html = '<div class="field"><label>Collection / footwear type</label><select id="bulkVal">' + opts(SEASON_COLLECTIONS.concat(FOOTWEAR_TYPES)) + '</select></div>' +
+           '<div class="note">Seasonal collections apply to clothing only, footwear types to Footwear only; other products are skipped.</div>';
+  } else if (act === 'type') {
+    html = '<div class="field"><label>Clothing type</label><select id="bulkVal">' + opts(CLOTHING_TYPES) + '</select></div>' +
+           '<div class="note">Only Women Clothing products are changed.</div>';
+  } else if (act === 'pin') {
+    html = '<div class="field"><label>Pin priority (1 = shown first)</label><input id="bulkNum" type="number" min="1" max="100" value="1"></div>';
+  } else if (act === 'delete') {
+    html = '<div class="warn">This permanently deletes the selected products.</div>';
+  }
+  box.innerHTML = html;
+}
+
+function buildBulkUpdate(act, p) {
+  const num = Number(($('bulkNum') || {}).value);
+  const val = ($('bulkVal') || {}).value;
+  const price = Number(p.price) || 0;
+  switch (act) {
+    case 'stock': return { stock: val };
+    case 'offer_set': return { sale_percent: Math.round(num), offer_label: ($('bulkText').value.trim() || null) };
+    case 'offer_remove': return { sale_percent: 0, offer_label: null };
+    case 'price_set': return { price: Math.round(num) };
+    case 'price_inc_pct': return { price: Math.round(price * (1 + num / 100)) };
+    case 'price_dec_pct': return { price: Math.max(0, Math.round(price * (1 - num / 100))) };
+    case 'price_add': return { price: Math.round(price + num) };
+    case 'price_sub': return { price: Math.max(0, Math.round(price - num)) };
+    case 'collection': {
+      const isFoot = same(p.category, 'Footwear');
+      const wantsFoot = FOOTWEAR_TYPES.includes(val);
+      return (isFoot === wantsFoot) ? { collection: val } : null;
+    }
+    case 'type': return same(p.category, 'Women Clothing') ? { subcategory: val } : null;
+    case 'pin': return { is_pinned: true, pin_order: Math.round(num) || 1 };
+    case 'unpin': return { is_pinned: false, pin_order: 99 };
+    case 'delete': return {};
+  }
+  return null;
+}
+
+async function applyBulk() {
+  const st = $('bulkStatus');
+  const act = $('bulkAction').value;
+  const chosen = products.filter(p => bulkSelected.has(String(p.id)));
+  if (!chosen.length) { st.textContent = 'Please select at least one product first.'; return; }
+
+  const needsNum = ['offer_set', 'price_set', 'price_inc_pct', 'price_dec_pct', 'price_add', 'price_sub'];
+  const num = Number(($('bulkNum') || {}).value);
+  if (needsNum.includes(act) && (!Number.isFinite(num) || num <= 0 && act !== 'price_set' || num < 0)) {
+    st.textContent = 'Please enter a valid number.'; return;
+  }
+  if (act === 'offer_set' && num > 90) { st.textContent = 'Discount can be at most 90%.'; return; }
+  if (act === 'price_dec_pct' && num > 100) { st.textContent = 'Percent cannot be more than 100.'; return; }
+  if ((act === 'offer_set' || act === 'offer_remove') && !offersSupported()) {
+    st.textContent = 'Offers are not set up in the database yet. Run the SQL shown at the top of this page first.'; return;
+  }
+
+  const jobs = [];
+  let skipped = 0;
+  chosen.forEach(p => {
+    const data = buildBulkUpdate(act, p);
+    if (data === null) skipped++; else jobs.push({ id: p.id, name: p.name, data });
+  });
+  if (!jobs.length) { st.textContent = 'Nothing to change: none of the selected products fit this action.'; return; }
+
+  const label = BULK_ACTIONS.find(a => a[0] === act)[1];
+  if (act === 'delete') {
+    const typed = prompt('You are about to PERMANENTLY delete ' + jobs.length + ' product(s).\nType DELETE to confirm:');
+    if (typed !== 'DELETE') { st.textContent = 'Delete cancelled.'; return; }
+  } else if (!confirm(label + '\n\n' + jobs.length + ' product(s) will be changed' + (skipped ? ' (' + skipped + ' skipped)' : '') + '. Continue?')) {
+    return;
+  }
+
+  if ($('bulkBackup').checked) {
+    const backup = jobs.map(j => { const { images, ...rest } = products.find(p => p.id === j.id); return rest; });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+    a.download = 'faryal-backup-before-' + act + '-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  $('bulkApply').disabled = true;
+  let done = 0;
+  const failed = [];
+  const queue = jobs.slice();
+  async function worker() {
+    while (queue.length) {
+      const j = queue.shift();
+      const q = act === 'delete'
+        ? supabaseClient.from('products').delete().eq('id', j.id)
+        : supabaseClient.from('products').update(j.data).eq('id', j.id);
+      const { error } = await q;
+      if (error) failed.push(j.name + ': ' + error.message); else if (act === 'delete') bulkSelected.delete(String(j.id));
+      done++;
+      st.textContent = 'Working… ' + done + ' / ' + jobs.length;
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+
+  sessionStorage.removeItem('faryal_admin_products_cache');
+  sessionStorage.removeItem('faryal_admin_products_cache_v2');
+  sessionStorage.removeItem('faryal_supabase_products_v9');
+  await fetchFreshDataInBackground();
+
+  $('bulkApply').disabled = false;
+  st.textContent = (jobs.length - failed.length) + ' product(s) updated' +
+    (skipped ? ', ' + skipped + ' skipped (not applicable)' : '') +
+    (failed.length ? '. ' + failed.length + ' failed:\n' + failed.slice(0, 5).join('\n') : '.');
+  st.style.whiteSpace = 'pre-line';
+}
+
+(function initBulk() {
+  $('bulkAction').innerHTML = BULK_ACTIONS.map(a => '<option value="' + a[0] + '">' + a[1] + '</option>').join('');
+  $('bulkAction').addEventListener('change', renderBulkParams);
+  renderBulkParams();
+  ['bulkSearch', 'bulkCategory', 'bulkType', 'bulkCollection', 'bulkStockFilter', 'bulkOfferFilter'].forEach(id => {
+    $(id).addEventListener(id === 'bulkSearch' ? 'input' : 'change', renderBulk);
+  });
+  $('bulkSelectAll').onclick = () => { bulkFiltered().forEach(p => bulkSelected.add(String(p.id))); renderBulk(); };
+  $('bulkClearSel').onclick = () => { bulkSelected.clear(); renderBulk(); };
+  $('bulkResetFilters').onclick = () => {
+    $('bulkSearch').value = '';
+    ['bulkCategory', 'bulkType', 'bulkCollection', 'bulkStockFilter', 'bulkOfferFilter'].forEach(id => $(id).value = '');
+    renderBulk();
+  };
+  $('bulkApply').onclick = applyBulk;
+  $('copyOfferSql').onclick = () => {
+    const t = $('offerSql').textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { $('copyOfferSql').textContent = 'Copied!'; });
+  };
+})();
 
 async function togglePinProduct(id, currentPinned) {
   const { error } = await supabaseClient
@@ -1037,6 +1372,9 @@ function editProduct(id) {
   renderKeywordGroups();
   if ($('isPinned')) $('isPinned').checked = Boolean(product.is_pinned);
   if ($('pinOrder')) $('pinOrder').value = product.pin_order ?? '';
+  if ($('offerPercent')) $('offerPercent').value = Number(product.sale_percent) > 0 ? product.sale_percent : '';
+  if ($('offerLabel')) $('offerLabel').value = product.offer_label || '';
+  updateOfferPreview();
   renderExistingEditImages();
 
   const submitBtn = $('submitBtn');
@@ -1105,6 +1443,13 @@ $('form').onsubmit = async (e) => {
     is_pinned: $('isPinned') ? $('isPinned').checked : false,
     pin_order: $('pinOrder') && $('pinOrder').value !== '' ? Number($('pinOrder').value) : 99,
   };
+
+  if (offersSupported()) {
+    let pct = Math.round(Number($('offerPercent').value) || 0);
+    pct = Math.min(90, Math.max(0, pct));
+    productData.sale_percent = pct;
+    productData.offer_label = pct > 0 ? ($('offerLabel').value.trim() || null) : null;
+  }
 
   let targetId = editingProductId;
 
