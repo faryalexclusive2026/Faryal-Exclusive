@@ -130,7 +130,7 @@ input[type=file]{display:none}
             </select>
           </div>
 
-          <div class="field" id="subCategoryField" style="display:none;">
+          <div class="field" id="subCategoryField">
             <label for="subCategory">Clothing Type *</label>
             <select id="subCategory" name="subCategory">
               <option value="">Select Clothing Type</option>
@@ -145,6 +145,9 @@ input[type=file]{display:none}
             <label for="collection" id="collectionLabel">Collection *</label>
             <select id="collection" required>
               <option value="">Select Collection</option>
+              <option value="Summer Collection">Summer Collection</option>
+              <option value="Winter Collection">Winter Collection</option>
+              <option value="Festive Collection">Festive Collection</option>
             </select>
           </div>
         </div>
@@ -224,14 +227,33 @@ input[type=file]{display:none}
 
     <aside class="panel">
       <h2>Saved products <span id="count">(0)</span></h2>
-      <div class="list-filter">
-        <input id="listSearch" type="search" placeholder="Search name...">
-        <select id="listCategory">
+      <div class="list-filter" style="flex-wrap:wrap;">
+        <input id="listSearch" type="search" placeholder="Search name..." style="flex:1 1 100%;">
+        <select id="listCategory" style="flex:1 1 45%;">
           <option value="">All categories</option>
           <option value="Women Clothing">Women Clothing</option>
           <option value="Men Clothing">Men Clothing</option>
           <option value="Footwear">Footwear</option>
         </select>
+        <select id="listType" style="flex:1 1 45%;">
+          <option value="">All clothing types</option>
+          <option value="Maxis">Maxis</option>
+          <option value="Sarees">Sarees</option>
+          <option value="Two Piece">Two Piece</option>
+          <option value="Ready To Wear">Ready To Wear</option>
+        </select>
+        <select id="listCollection" style="flex:1 1 45%;">
+          <option value="">All collections</option>
+          <option value="Summer Collection">Summer Collection</option>
+          <option value="Winter Collection">Winter Collection</option>
+          <option value="Festive Collection">Festive Collection</option>
+          <option value="Heels">Footwear: Heels</option>
+          <option value="Block Heels">Footwear: Block Heels</option>
+          <option value="Shoes">Footwear: Shoes</option>
+          <option value="Flats">Footwear: Flats</option>
+          <option value="Men Shoes">Footwear: Men Shoes</option>
+        </select>
+        <button type="button" class="btn secondary mini" id="listReset">Reset filters</button>
       </div>
       <div id="list" class="empty">No products saved yet.</div>
       <button class="btn secondary" id="export" type="button">Export product details</button>
@@ -591,9 +613,9 @@ function fillCollectionOptions(options, placeholder) {
 categorySelect.addEventListener('change', function () {
   const cat = this.value;
 
-  if (cat === 'Women Clothing') {
+  if (cat === 'Women Clothing' || cat === '') {
     subCategoryField.style.display = 'block';
-    subCategorySelect.required = true;
+    subCategorySelect.required = (cat === 'Women Clothing');
   } else {
     subCategoryField.style.display = 'none';
     subCategorySelect.required = false;
@@ -821,8 +843,12 @@ if ($('colors')) {
 function render() {
   const term = ($('listSearch').value || '').trim().toLowerCase();
   const catFilter = $('listCategory').value;
+  const typeFilter = $('listType').value;
+  const colFilter = $('listCollection').value;
   const shown = products.filter(p =>
     (!catFilter || same(p.category, catFilter)) &&
+    (!typeFilter || same(p.subcategory || p.clothing_type || p.type, typeFilter)) &&
+    (!colFilter || same(p.collection, colFilter)) &&
     (!term || [p.name, p.brand, p.collection, p.subcategory].some(v => String(v || '').toLowerCase().includes(term)))
   );
 
@@ -903,6 +929,15 @@ function render() {
 }
 $('listSearch').addEventListener('input', render);
 $('listCategory').addEventListener('change', render);
+$('listType').addEventListener('change', render);
+$('listCollection').addEventListener('change', render);
+$('listReset').addEventListener('click', () => {
+  $('listSearch').value = '';
+  $('listCategory').value = '';
+  $('listType').value = '';
+  $('listCollection').value = '';
+  render();
+});
 
 async function togglePinProduct(id, currentPinned) {
   const { error } = await supabaseClient
@@ -1019,11 +1054,11 @@ function resetForm() {
   $('form').reset();
   if ($('isPinned')) $('isPinned').checked = false;
   if ($('pinOrder')) $('pinOrder').value = '';
-  if (subCategoryField) subCategoryField.style.display = 'none';
+  if (subCategoryField) subCategoryField.style.display = 'block';
   subCategorySelect.required = false;
   $('collectionLabel').textContent = 'Collection *';
   collectionSelect.required = true;
-  fillCollectionOptions([], 'Select Collection');
+  fillCollectionOptions(SEASON_COLLECTIONS, 'Select Collection');
   photos = [];
   video = null;
   drawPreviews();
