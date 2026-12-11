@@ -1244,6 +1244,7 @@ async function applyBulk() {
   sessionStorage.removeItem('faryal_admin_products_cache');
   sessionStorage.removeItem('faryal_admin_products_cache_v2');
   sessionStorage.removeItem('faryal_supabase_products_v9');
+    sessionStorage.removeItem('faryal_supabase_products_v10');
   await fetchFreshDataInBackground();
 
   $('bulkApply').disabled = false;
@@ -1537,6 +1538,7 @@ $('form').onsubmit = async (e) => {
     sessionStorage.removeItem('faryal_admin_products_cache');
     sessionStorage.removeItem('faryal_admin_products_cache_v2');
     sessionStorage.removeItem('faryal_supabase_products_v9');
+    sessionStorage.removeItem('faryal_supabase_products_v10');
 
     const wasEditing = !!editingProductId;
     await loadProducts();
