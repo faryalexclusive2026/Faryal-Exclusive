@@ -4,6 +4,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>FARYAL EXCLUSIVE — Admin Panel</title>
 <style>
 header, main {
@@ -47,10 +48,24 @@ input[type=file]{display:none}
 .empty{padding:20px;border:1px dashed #e7dad6;border-radius:8px;color:#786d68}
 .note{font-size:12px}
 
-/* Clickable Keywords Styling */
-.keyword-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;padding:10px;background:#fcf9f5;border:1px solid #e7dad6;border-radius:8px}
+/* Keywords (grouped) */
+.kw-box{margin-top:8px;padding:12px;background:#fcf9f5;border:1px solid #e7dad6;border-radius:8px}
+.kw-group{margin-bottom:12px}
+.kw-group:last-child{margin-bottom:0}
+.kw-title{font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#8b4357;margin-bottom:6px}
+.kw-row{display:flex;flex-wrap:wrap;gap:7px}
 .kw-btn{background:#fff;color:#302421;border:1px solid #c9a75e;padding:5px 11px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:bold;transition:all .15s}
-.kw-btn:hover{background:#d7b46a;color:#302421}
+.kw-btn:hover{background:#f3e3b8}
+.kw-btn.on{background:#d7b46a;color:#302421;border-color:#b98f2e}
+.kw-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.kw-tools label{display:flex;align-items:center;gap:6px;margin:0;font-weight:normal;font-size:12px;cursor:pointer}
+.kw-tools input{width:auto}
+.kw-hint{font-size:12px;color:#786d68;padding:6px 0}
+.mini{padding:6px 11px;font-size:12px;margin:0}
+
+/* Saved list filter */
+.list-filter{display:flex;gap:8px;margin:8px 0}
+.list-filter select,.list-filter input{padding:8px;font-size:13px}
 
 /* Orders Styling */
 .order-card{background:#fff;border:1px solid #d7b46a;border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 2px 5px rgba(0,0,0,0.03)}
@@ -111,10 +126,7 @@ input[type=file]{display:none}
               <option value="">Select Category</option>
               <option value="Women Clothing">Women Clothing</option>
               <option value="Men Clothing">Men Clothing</option>
-              <option value="Accessories">Accessories</option>
-              <option value="Makeup">Makeup</option>
-              <option value="Skin Care">Skin Care</option>
-              <option value="footwear">footwear</option>
+              <option value="Footwear">Footwear</option>
             </select>
           </div>
 
@@ -122,19 +134,17 @@ input[type=file]{display:none}
             <label for="subCategory">Clothing Type *</label>
             <select id="subCategory" name="subCategory">
               <option value="">Select Clothing Type</option>
-              <option value="Three Piece">Three Piece</option>
+              <option value="Maxis">Maxis</option>
+              <option value="Sarees">Sarees</option>
               <option value="Two Piece">Two Piece</option>
-              <option value="Ready to Wear">Ready to Wear</option>
+              <option value="Ready To Wear">Ready To Wear</option>
             </select>
           </div>
 
           <div class="field">
-            <label for="collection">Collection *</label>
+            <label for="collection" id="collectionLabel">Collection *</label>
             <select id="collection" required>
               <option value="">Select Collection</option>
-              <option value="Winter Collection">Winter Collection</option>
-              <option value="Summer Collection">Summer Collection</option>
-              <option value="Festive Collection">Festive Collection</option>
             </select>
           </div>
         </div>
@@ -157,7 +167,7 @@ input[type=file]{display:none}
           </div>
 
           <div class="field">
-            <label for="pinOrder">Pin Priority (1 =fast priority)</label>
+            <label for="pinOrder">Pin Priority (1 = shown first)</label>
             <input id="pinOrder" type="number" min="1" max="100" placeholder="e.g. 1">
           </div>
         </div>
@@ -192,68 +202,14 @@ input[type=file]{display:none}
         </div>
 
         <div class="field">
-  <label for="productKeywords">SEO Keywords / Fabrics Tag (click below to insert)</label>
-  <input type="text" id="productKeywords" placeholder="Click keywords below or type comma-separated tags...">
-  <div class="keyword-suggestions" id="keywordSuggestions">
-    <!-- Brand & General Keywords -->
-    <button type="button" class="kw-btn" onclick="addKeyword('Faryal Exclusive')">Faryal Exclusive</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Pakistani clothing brands online')">Pakistani clothing brands online</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Shalwar Kameez')">Shalwar Kameez</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('unstitched and ready to wear')">unstitched and ready to wear</button>
-
-    <!-- Wedding, Party & Festive Collection -->
-    <button type="button" class="kw-btn" onclick="addKeyword('Pakistani wedding dresses')">Pakistani wedding dresses</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Pakistani bridal wear')">Pakistani bridal wear</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('mehndi dresses')">mehndi dresses</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('barat dresses')">barat dresses</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('walima dresses')">walima dresses</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('dholki outfits')">dholki outfits</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('mayun dresses')">mayun dresses</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('nikah dresses')">nikah dresses</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Party Wear')">Party Wear</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('party wear Pakistan')">party wear Pakistan</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('dawat dresses')">dawat dresses</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Luxury Pret')">Luxury Pret</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Festive Wear')">Festive Wear</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('festive collection')">festive collection</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('unstitched luxury formals')">unstitched luxury formals</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('velvet wedding collection')">velvet wedding collection</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('velvet bridal dresses')">velvet bridal dresses</button>
-
-    <!-- Winter & Summer Fabrics -->
-    <button type="button" class="kw-btn" onclick="addKeyword('winter collection Pakistan')">winter collection Pakistan</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('khaddar suits')">khaddar suits</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('marina fabric')">marina fabric</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('dhanak collection')">dhanak collection</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('lawn suits')">lawn suits</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('cotton shalwar kameez')">cotton shalwar kameez</button>
-
-    <!-- Silk, Chiffon, Organza & Work -->
-    <button type="button" class="kw-btn" onclick="addKeyword('Chiffon Suits')">Chiffon Suits</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('fancy chiffon suits')">fancy chiffon suits</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('chiffon formal suits')">chiffon formal suits</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Crinkle Chiffon')">Crinkle Chiffon</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Organza Dress')">Organza Dress</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('organza dresses')">organza dresses</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Shamoz Silk')">Shamoz Silk</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('shamoo silk')">shamoo silk</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('Raw Silk')">Raw Silk</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('jamawar')">jamawar</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('net embroidered suits')">net embroidered suits</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('sequence work')">sequence work</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('addawork suits')">addawork suits</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('zardozi')">zardozi</button>
-
-    <!-- Beauty, Men's, Footwear & Accessories -->
-    <button type="button" class="kw-btn" onclick="addKeyword('makeup and skincare online Pakistan')">makeup and skincare online Pakistan</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('mens wear')">mens wear</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('mens unstitch collection')">mens unstitch collection</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('mens shoes')">mens shoes</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('ladies footwear')">ladies footwear</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('accessories')">accessories</button>
-    <button type="button" class="kw-btn" onclick="addKeyword('jewelry and luxury bags')">jewelry and luxury bags</button>
-  </div>
-</div>
+          <label for="productKeywords">SEO Keywords (click below to add or remove)</label>
+          <input type="text" id="productKeywords" placeholder="Click keywords below or type comma-separated tags...">
+          <div class="kw-tools">
+            <label><input type="checkbox" id="kwShowAll"> Show all keyword groups</label>
+            <button type="button" class="btn secondary mini" id="kwClear">Clear keywords</button>
+          </div>
+          <div class="kw-box" id="keywordSuggestions"></div>
+        </div>
 
         <div class="field">
           <label for="description">Description</label>
@@ -268,6 +224,15 @@ input[type=file]{display:none}
 
     <aside class="panel">
       <h2>Saved products <span id="count">(0)</span></h2>
+      <div class="list-filter">
+        <input id="listSearch" type="search" placeholder="Search name...">
+        <select id="listCategory">
+          <option value="">All categories</option>
+          <option value="Women Clothing">Women Clothing</option>
+          <option value="Men Clothing">Men Clothing</option>
+          <option value="Footwear">Footwear</option>
+        </select>
+      </div>
       <div id="list" class="empty">No products saved yet.</div>
       <button class="btn secondary" id="export" type="button">Export product details</button>
       <button class="btn danger" id="deleteAll" type="button">Delete all</button>
@@ -294,20 +259,142 @@ let photos = [], products = [], orders = [];
 let video = null;
 let editingProductId = null;
 
-// Clickable Keyword Inserter (prevents duplicates)
-function addKeyword(keyword) {
-  const input = $('productKeywords');
-  if (!input) return;
-  const current = input.value
-    .split(',')
-    .map(k => k.trim())
-    .filter(Boolean);
+/* ================= Store structure (same as the website) =================
+   Women Clothing -> Collection (Summer/Winter/Festive) + Clothing Type (Maxis/Sarees/Two Piece/Ready To Wear)
+   Men Clothing   -> Collection optional
+   Footwear       -> Collection field holds footwear type (Heels, Block Heels, Shoes, Flats, Men Shoes)
+=========================================================================== */
+const SEASON_COLLECTIONS = ['Summer Collection', 'Winter Collection', 'Festive Collection'];
+const FOOTWEAR_TYPES = ['Heels', 'Block Heels', 'Shoes', 'Flats', 'Men Shoes'];
+const CLOTHING_TYPES = ['Maxis', 'Sarees', 'Two Piece', 'Ready To Wear'];
 
-  if (!current.includes(keyword)) {
-    current.push(keyword);
-    input.value = current.join(', ');
-  }
+const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+/* ================= Keywords: grouped, toggle on/off ================= */
+const KEYWORD_GROUPS = [
+  { title: 'Brand & General', cats: ['*'], words: [
+    'Faryal Exclusive', 'Pakistani clothing brands online', 'new arrivals', 'nationwide delivery Pakistan', 'cash on delivery Pakistan'
+  ]},
+  { title: 'Women – Basics', cats: ['Women Clothing'], words: [
+    'Pakistani women clothing', 'ladies suits Pakistan', 'Shalwar Kameez', 'unstitched and ready to wear'
+  ]},
+  { title: 'Maxis', cats: ['Women Clothing'], types: ['Maxis'], words: [
+    'maxi dress Pakistan', 'long maxi dresses', 'party wear maxi', 'bridal maxi', 'embroidered maxi', 'net maxi'
+  ]},
+  { title: 'Sarees', cats: ['Women Clothing'], types: ['Sarees'], words: [
+    'sarees Pakistan', 'party wear saree', 'wedding saree', 'chiffon saree', 'organza saree', 'silk saree', 'designer saree'
+  ]},
+  { title: 'Two Piece', cats: ['Women Clothing'], types: ['Two Piece'], words: [
+    'two piece suits', 'two piece shalwar kameez', 'embroidered two piece', 'casual two piece'
+  ]},
+  { title: 'Ready To Wear', cats: ['Women Clothing'], types: ['Ready To Wear'], words: [
+    'ready to wear', 'stitched suits', 'Luxury Pret', 'pret wear Pakistan', 'readymade dresses'
+  ]},
+  { title: 'Occasions', cats: ['Women Clothing'], words: [
+    'Pakistani wedding dresses', 'Pakistani bridal wear', 'mehndi dresses', 'barat dresses', 'walima dresses',
+    'dholki outfits', 'mayun dresses', 'nikah dresses', 'Party Wear', 'party wear Pakistan', 'dawat dresses'
+  ]},
+  { title: 'Winter Collection', cats: ['Women Clothing', 'Men Clothing'], cols: ['Winter Collection'], words: [
+    'winter collection Pakistan', 'khaddar suits', 'marina fabric', 'dhanak collection', 'velvet wedding collection', 'velvet bridal dresses'
+  ]},
+  { title: 'Summer Collection', cats: ['Women Clothing', 'Men Clothing'], cols: ['Summer Collection'], words: [
+    'summer collection Pakistan', 'lawn suits', 'cotton shalwar kameez'
+  ]},
+  { title: 'Festive Collection', cats: ['Women Clothing', 'Men Clothing'], cols: ['Festive Collection'], words: [
+    'festive collection', 'Festive Wear', 'unstitched luxury formals', 'Eid collection'
+  ]},
+  { title: 'Fabrics', cats: ['Women Clothing'], words: [
+    'Chiffon Suits', 'fancy chiffon suits', 'chiffon formal suits', 'Crinkle Chiffon', 'organza dresses', 'Shamoz Silk',
+    'Raw Silk', 'jamawar', 'net embroidered suits'
+  ]},
+  { title: 'Embroidery & Work', cats: ['Women Clothing'], words: [
+    'sequence work', 'addawork suits', 'zardozi'
+  ]},
+  { title: 'Men', cats: ['Men Clothing'], words: [
+    'mens wear', 'mens unstitched collection', 'mens kurta shalwar', 'mens shalwar kameez', 'mens waistcoat'
+  ]},
+  { title: 'Footwear', cats: ['Footwear'], words: [
+    'ladies footwear', 'bridal heels', 'party wear heels', 'block heels Pakistan', 'flats for women', 'comfortable shoes', 'mens shoes'
+  ]}
+];
+
+function getKeywordList() {
+  return $('productKeywords').value.split(',').map(k => k.trim()).filter(Boolean);
 }
+function setKeywordList(list) {
+  const seen = new Set();
+  const clean = [];
+  list.forEach(k => {
+    const key = k.toLowerCase();
+    if (!seen.has(key)) { seen.add(key); clean.push(k); }
+  });
+  $('productKeywords').value = clean.join(', ');
+  refreshKeywordButtons();
+}
+function toggleKeyword(keyword) {
+  const list = getKeywordList();
+  const idx = list.findIndex(k => same(k, keyword));
+  if (idx >= 0) list.splice(idx, 1); else list.push(keyword);
+  setKeywordList(list);
+}
+function refreshKeywordButtons() {
+  const chosen = getKeywordList().map(k => k.toLowerCase());
+  document.querySelectorAll('#keywordSuggestions .kw-btn').forEach(btn => {
+    btn.classList.toggle('on', chosen.includes(btn.dataset.kw.toLowerCase()));
+  });
+}
+function groupMatches(g) {
+  if ($('kwShowAll') && $('kwShowAll').checked) return true;
+  const cat = $('category').value;
+  const type = $('subCategory').value;
+  const col = $('collection').value;
+  if (g.cats.includes('*')) return true;
+  if (!cat || !g.cats.includes(cat)) return false;
+  if (g.types && type && !g.types.includes(type)) return false;
+  if (g.types && !type) return false;
+  if (g.cols && col && !g.cols.includes(col)) return false;
+  if (g.cols && !col) return false;
+  return true;
+}
+function renderKeywordGroups() {
+  const box = $('keywordSuggestions');
+  box.innerHTML = '';
+  let shown = 0;
+  KEYWORD_GROUPS.forEach(g => {
+    if (!groupMatches(g)) return;
+    shown++;
+    const wrap = document.createElement('div');
+    wrap.className = 'kw-group';
+    const t = document.createElement('div');
+    t.className = 'kw-title';
+    t.textContent = g.title;
+    const row = document.createElement('div');
+    row.className = 'kw-row';
+    g.words.forEach(w => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'kw-btn';
+      b.dataset.kw = w;
+      b.textContent = w;
+      b.onclick = () => toggleKeyword(w);
+      row.appendChild(b);
+    });
+    wrap.append(t, row);
+    box.appendChild(wrap);
+  });
+  if (!$('category').value) {
+    const hint = document.createElement('div');
+    hint.className = 'kw-hint';
+    hint.textContent = 'Select a category (and clothing type / collection) to see matching keywords.';
+    box.appendChild(hint);
+  }
+  refreshKeywordButtons();
+}
+$('productKeywords').addEventListener('input', refreshKeywordButtons);
+$('kwShowAll').addEventListener('change', renderKeywordGroups);
+$('kwClear').addEventListener('click', () => setKeywordList([]));
+$('subCategory').addEventListener('change', renderKeywordGroups);
+$('collection').addEventListener('change', renderKeywordGroups);
 
 // Convert every photo (JPG, PNG, ...) to WebP and keep it at 150 KB or less, with sharp detail for embroidery
 async function shrinkImageSizeOnly(file, maxKB = 150) {
@@ -335,11 +422,10 @@ async function shrinkImageSizeOnly(file, maxKB = 150) {
   const toBlob = (type, q) => new Promise(resolve => canvas.toBlob(resolve, type, q));
   let best = null;
 
-  // If the browser cannot write WebP, fall back to JPEG so the upload still works
   for (let round = 0; round < 4; round++) {
     canvas.width = width;
     canvas.height = height;
-    ctx.fillStyle = '#ffffff';            // PNG transparency becomes white
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, height);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -353,7 +439,7 @@ async function shrinkImageSizeOnly(file, maxKB = 150) {
       if (blob && blob.size <= maxBytes) return blob;
       quality = Math.max(0.30, Number((quality - 0.06).toFixed(2)));
     }
-    width = Math.round(width * 0.85);     // still too big: make it a little smaller and try again
+    width = Math.round(width * 0.85);
     height = Math.round(height * 0.85);
   }
   return best || file;
@@ -482,69 +568,71 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
   }
 });
 
-// Category change for Clothing Type, Footwear, Accessories, Makeup, and Skin Care Collections
+/* ================= Category -> Clothing Type + Collection ================= */
 const categorySelect = $('category');
 const subCategoryField = $('subCategoryField');
 const subCategorySelect = $('subCategory');
 const collectionSelect = $('collection');
 
-categorySelect.addEventListener('change', function () {
-  const cat = this.value.toLowerCase();
-  const selectedCat = this.value;
+function fillCollectionOptions(options, placeholder) {
+  collectionSelect.innerHTML = '';
+  const first = document.createElement('option');
+  first.value = '';
+  first.textContent = placeholder;
+  collectionSelect.appendChild(first);
+  options.forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    collectionSelect.appendChild(opt);
+  });
+}
 
-  if (selectedCat === 'Women Clothing' || cat === 'footwear' || selectedCat === 'Accessories' || selectedCat === 'Makeup' || selectedCat === 'Skin Care' || selectedCat === 'Skin Type') {
+categorySelect.addEventListener('change', function () {
+  const cat = this.value;
+
+  if (cat === 'Women Clothing') {
     subCategoryField.style.display = 'block';
-    if (selectedCat === 'Women Clothing') subCategorySelect.required = true;
+    subCategorySelect.required = true;
   } else {
     subCategoryField.style.display = 'none';
     subCategorySelect.required = false;
     subCategorySelect.value = '';
   }
 
-  collectionSelect.innerHTML = '<option value="">Select Collection</option>';
-
-  if (cat === 'footwear') {
-    const footwearTypes = ['Heels', 'Block Heels', 'Shoes', 'Flats', 'Men Shoes'];
-    footwearTypes.forEach(type => {
-      const opt = document.createElement('option');
-      opt.value = type;
-      opt.textContent = type;
-      collectionSelect.appendChild(opt);
-    });
-  } else if (selectedCat === 'Accessories') {
-    const accessoryTypes = ['Jewelry', 'Bags & Purses', 'Hair Accessories', 'Fashion Items'];
-    accessoryTypes.forEach(type => {
-      const opt = document.createElement('option');
-      opt.value = type;
-      opt.textContent = type;
-      collectionSelect.appendChild(opt);
-    });
-  } else if (selectedCat === 'Makeup') {
-    const makeupTypes = ['Face Makeup', 'Eye Makeup', 'Lips', 'Nails'];
-    makeupTypes.forEach(type => {
-      const opt = document.createElement('option');
-      opt.value = type;
-      opt.textContent = type;
-      collectionSelect.appendChild(opt);
-    });
-  } else if (selectedCat === 'Skin Care' || selectedCat === 'Skin Type') {
-    const skinTypes = ['Cleansers & Face Wash', 'Serums & Toners', 'Moisturizers & Hydration', 'Special Care & musks', 'Sun Protection'];
-    skinTypes.forEach(type => {
-      const opt = document.createElement('option');
-      opt.value = type;
-      opt.textContent = type;
-      collectionSelect.appendChild(opt);
-    });
+  if (cat === 'Footwear') {
+    $('collectionLabel').textContent = 'Footwear Type *';
+    collectionSelect.required = true;
+    fillCollectionOptions(FOOTWEAR_TYPES, 'Select Footwear Type');
+  } else if (cat === 'Men Clothing') {
+    $('collectionLabel').textContent = 'Collection (optional)';
+    collectionSelect.required = false;
+    fillCollectionOptions(SEASON_COLLECTIONS, 'No collection');
   } else {
-    const standardCollections = ['Winter Collection', 'Summer Collection', 'Festive Collection'];
-    standardCollections.forEach(col => {
-      const opt = document.createElement('option');
-      opt.value = col;
-      opt.textContent = col;
-      collectionSelect.appendChild(opt);
-    });
+    $('collectionLabel').textContent = 'Collection *';
+    collectionSelect.required = true;
+    fillCollectionOptions(SEASON_COLLECTIONS, 'Select Collection');
   }
+  renderKeywordGroups();
 });
+
+// Make sure an old saved value still shows when editing (e.g. an old "Three Piece" product)
+function ensureOption(select, value) {
+  if (!value) return;
+  const exists = Array.from(select.options).some(o => same(o.value, value));
+  if (!exists) {
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = value + ' (old)';
+    select.appendChild(opt);
+  }
+}
+function selectIgnoreCase(select, value) {
+  if (!value) { select.value = ''; return; }
+  ensureOption(select, value);
+  const match = Array.from(select.options).find(o => same(o.value, value));
+  select.value = match ? match.value : '';
+}
 
 function drawPreviews() {
   let box = $('previews');
@@ -731,18 +819,25 @@ if ($('colors')) {
 }
 
 function render() {
-  $('count').textContent = '(' + products.length + ')';
+  const term = ($('listSearch').value || '').trim().toLowerCase();
+  const catFilter = $('listCategory').value;
+  const shown = products.filter(p =>
+    (!catFilter || same(p.category, catFilter)) &&
+    (!term || [p.name, p.brand, p.collection, p.subcategory].some(v => String(v || '').toLowerCase().includes(term)))
+  );
+
+  $('count').textContent = '(' + shown.length + (shown.length !== products.length ? ' of ' + products.length : '') + ')';
   let box = $('list');
   box.innerHTML = '';
 
-  if (!products.length) {
+  if (!shown.length) {
     box.className = 'empty';
-    box.textContent = 'No products saved yet.';
+    box.textContent = products.length ? 'No products match this filter.' : 'No products saved yet.';
     return;
   }
 
   box.className = '';
-  products.forEach((p) => {
+  shown.forEach((p) => {
     let d = document.createElement('div');
     d.className = 'item';
 
@@ -785,9 +880,11 @@ function render() {
       }).join('');
     }
 
+    const typeLine = [p.category, p.subcategory, p.collection].filter(Boolean).map(esc).join(' › ');
+
     let info = document.createElement('div');
     info.innerHTML = '<h3>' + esc(p.name) + pinBadge + '</h3>' +
-                     '<p>' + esc(p.brand) + ' · ' + esc(p.category) + ' (' + esc(p.collection) + ')</p>' +
+                     '<p>' + esc(p.brand) + (p.brand ? ' · ' : '') + typeLine + '</p>' +
                      '<p>PKR ' + esc(p.price) + ' · ' + esc(p.stock) + '</p>' +
                      '<p style="color:#8b4357;">Colors: ' + colorsHtml + '</p>' +
                      '<p style="color:#2b6cb0;">Sizes: ' + esc(p.sizes || 'None') + '</p>' +
@@ -804,6 +901,8 @@ function render() {
     box.append(d);
   });
 }
+$('listSearch').addEventListener('input', render);
+$('listCategory').addEventListener('change', render);
 
 async function togglePinProduct(id, currentPinned) {
   const { error } = await supabaseClient
@@ -887,18 +986,20 @@ function editProduct(id) {
   if ($('name')) $('name').value = product.name || '';
   if ($('brand')) $('brand').value = product.brand || '';
   if ($('price')) $('price').value = product.price || '';
-  if ($('category')) {
-    $('category').value = product.category || '';
-    $('category').dispatchEvent(new Event('change'));
-  }
-  if ($('subCategory')) $('subCategory').value = product.subcategory || '';
-  if ($('collection')) $('collection').value = product.collection || '';
+
+  // Category first (this rebuilds the Collection / Footwear Type list), then the rest
+  selectIgnoreCase($('category'), product.category);
+  $('category').dispatchEvent(new Event('change'));
+  selectIgnoreCase($('subCategory'), product.subcategory);
+  selectIgnoreCase($('collection'), product.collection);
+
   if ($('stock')) $('stock').value = product.stock || 'Available';
   if ($('colors')) $('colors').value = product.colors || '';
   updateColorInputPreview();
   if ($('productSizes')) $('productSizes').value = product.sizes || '';
   if ($('description')) $('description').value = product.description || '';
   if ($('productKeywords')) $('productKeywords').value = product.keywords || '';
+  renderKeywordGroups();
   if ($('isPinned')) $('isPinned').checked = Boolean(product.is_pinned);
   if ($('pinOrder')) $('pinOrder').value = product.pin_order ?? '';
   renderExistingEditImages();
@@ -919,10 +1020,15 @@ function resetForm() {
   if ($('isPinned')) $('isPinned').checked = false;
   if ($('pinOrder')) $('pinOrder').value = '';
   if (subCategoryField) subCategoryField.style.display = 'none';
+  subCategorySelect.required = false;
+  $('collectionLabel').textContent = 'Collection *';
+  collectionSelect.required = true;
+  fillCollectionOptions([], 'Select Collection');
   photos = [];
   video = null;
   drawPreviews();
   updateColorInputPreview();
+  renderKeywordGroups();
   $('videoName').textContent = 'No video selected.';
   const submitBtn = $('submitBtn');
   if (submitBtn) submitBtn.textContent = 'Save Product';
@@ -933,24 +1039,34 @@ if ($('clear')) {
   $('clear').onclick = resetForm;
 }
 updateColorInputPreview();
+renderKeywordGroups();
 
 $('form').onsubmit = async (e) => {
   e.preventDefault();
   const status = $('status');
   status.textContent = editingProductId ? 'Updating product...' : 'Saving product...';
 
+  // Keywords: remove duplicates before saving
+  const seenKw = new Set();
+  const cleanKeywords = getKeywordList().filter(k => {
+    const key = k.toLowerCase();
+    if (seenKw.has(key)) return false;
+    seenKw.add(key);
+    return true;
+  }).join(', ');
+
   const productData = {
     name: $('name').value.trim(),
     brand: $('brand').value.trim(),
     price: Number($('price').value),
     category: $('category').value,
-    subcategory: $('subCategory') ? $('subCategory').value : '',
+    subcategory: $('category').value === 'Women Clothing' ? $('subCategory').value : '',
     collection: $('collection').value,
     stock: $('stock').value,
     colors: $('colors') ? $('colors').value.trim() : '',
     sizes: $('productSizes') ? $('productSizes').value.trim() : '',
     description: $('description').value.trim(),
-    keywords: $('productKeywords') ? $('productKeywords').value.trim() : '',
+    keywords: cleanKeywords,
     is_pinned: $('isPinned') ? $('isPinned').checked : false,
     pin_order: $('pinOrder') && $('pinOrder').value !== '' ? Number($('pinOrder').value) : 99,
   };
@@ -1037,12 +1153,15 @@ $('form').onsubmit = async (e) => {
       if (error) throw error;
     }
 
+    // Clear caches (admin and the shop page) so the changes show up
     sessionStorage.removeItem('faryal_admin_products_cache');
     sessionStorage.removeItem('faryal_admin_products_cache_v2');
+    sessionStorage.removeItem('faryal_supabase_products_v9');
 
+    const wasEditing = !!editingProductId;
     await loadProducts();
-    status.textContent = editingProductId ? 'Product updated successfully!' : 'Product saved successfully!';
     resetForm();
+    status.textContent = wasEditing ? 'Product updated successfully!' : 'Product saved successfully!';
 
   } catch (err) {
     console.error('Process error:', err);
