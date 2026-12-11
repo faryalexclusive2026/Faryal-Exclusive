@@ -197,6 +197,12 @@
       .product:hover .product-image img { transform: scale(1.05); }
       .product:hover .product-image .second.ready { opacity: 1; }
     }
+    .price s { color: #9a8f8b; font-weight: 400; font-size: 11px; margin-right: 4px; }
+    .price .now { color: #a32836; }
+    .badge-sale { position: absolute; right: 8px; top: 8px; z-index: 1; background: #a32836; color: #fff; font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 12px; }
+    .pv-price s { color: #9a8f8b; font-weight: 400; font-size: 14px; margin-right: 6px; }
+    .pv-price .now { color: #a32836; }
+    .pv-offer { display: inline-block; background: #fde8e8; color: #a32836; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 10px; margin-left: 8px; vertical-align: middle; }
     .badge { position: absolute; left: 8px; top: 8px; z-index: 1; background: var(--black); color: var(--gold); font-size: 10px; font-weight: 600; padding: 4px 10px; border-radius: 12px; }
     .product-info { padding: 10px 10px 11px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
     .product-info h3 { font: 500 13px/1.4 "Playfair Display", serif; min-height: 2.8em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -681,6 +687,22 @@ let storeProducts = [];
       return "Rs. " + Number(value || 0).toLocaleString("en-PK");
     }
 
+    // Offers: the admin panel saves a discount % on the product (sale_percent)
+    function salePercent(p) {
+      const n = Math.round(Number(p && p.sale_percent) || 0);
+      return n > 0 && n <= 90 ? n : 0;
+    }
+    function salePrice(p) {
+      const pct = salePercent(p);
+      const price = Number(p && p.price) || 0;
+      return pct ? Math.round(price * (100 - pct) / 100) : price;
+    }
+    function priceHtml(p) {
+      return salePercent(p)
+        ? `<s>${money(p.price)}</s><span class="now">${money(salePrice(p))}</span>`
+        : money(p.price);
+    }
+
     // While this file is called new.html it uses the preview product page
     const PRODUCT_PAGE = window.IS_PREVIEW ? "product-new.html" : "product.html";
 
@@ -981,13 +1003,14 @@ let storeProducts = [];
         <article class="product" onclick="cardClick(event, '${id}')">
           <div class="product-image">
             ${outOfStock ? '<span class="badge">Out of Stock</span>' : ""}
+            ${salePercent(p) ? `<span class="badge-sale">${salePercent(p)}% OFF</span>` : ""}
             <img src="${safeText(images[0] || "")}" alt="${safeText(p.name)}" width="260" height="364" loading="lazy" decoding="async">
             ${images[1] ? `<img class="second" data-src="${safeText(images[1])}" alt="" width="260" height="364" decoding="async">` : ""}
           </div>
           <div class="product-info">
             <h3><a href="${PRODUCT_PAGE}?id=${id}">${safeText(p.name)}</a></h3>
             <div class="price-row">
-              <div class="price">${money(p.price)}</div>
+              <div class="price">${priceHtml(p)}</div>
               <button type="button" class="quick-add" onclick="quickAdd(event, '${id}')" aria-label="Add to Bag" title="Add to Bag">${BAG_ICON}</button>
             </div>
           </div>
@@ -1170,14 +1193,14 @@ let storeProducts = [];
         content_ids: [String(product.id)],
         content_name: product.name,
         content_type: "product",
-        value: Number(product.price || 0),
+        value: salePrice(product),
         currency: "PKR"
       });
     }
 
     function putInBag(product, color, size) {
       cart = readCart();
-      cart.push({ ...product, selectedColor: color || "Standard", selectedSize: size || "Standard" });
+      cart.push({ ...product, price: salePrice(product), original_price: Number(product.price || 0), selectedColor: color || "Standard", selectedSize: size || "Standard" });
       localStorage.setItem("faryalExclusiveCart", JSON.stringify(cart));
       updateCount(true);
       pixel("AddToCart", product);
@@ -1248,7 +1271,7 @@ let storeProducts = [];
         <div class="pv-info">
           ${p.brand ? `<div class="pv-brand">${safeText(p.brand)}</div>` : ""}
           <h3>${safeText(p.name)}</h3>
-          <div class="pv-price">${money(p.price)}</div>
+          <div class="pv-price">${priceHtml(p)}${salePercent(p) ? `<span class="pv-offer">${salePercent(p)}% OFF${p.offer_label ? " · " + safeText(p.offer_label) : ""}</span>` : ""}</div>
           ${p.stock && !same(p.stock, "Available") ? `<span class="pv-stock">${safeText(p.stock)}</span>` : ""}
           ${optionHtml("color", "Select color", colors, choice.color)}
           ${optionHtml("size", "Select size", sizes, choice.size)}
@@ -1358,7 +1381,7 @@ let storeProducts = [];
     updateCount();
 
     /* ---------- Products from Supabase ---------- */
-    const CACHE_KEY = "faryal_supabase_products_v9";
+    const CACHE_KEY = "faryal_supabase_products_v10";
 
     function loadProductsWithPinnedFirst(items) {
       return [...(items || [])].sort((a, b) => {
@@ -1411,7 +1434,7 @@ let storeProducts = [];
     // The price answer follows the live catalogue
     function updatePriceAnswer() {
       const lowest = category => {
-        const prices = storeProducts.filter(p => same(p.category, category) && !same(p.stock, "Out of Stock")).map(p => Number(p.price)).filter(n => n > 0);
+        const prices = storeProducts.filter(p => same(p.category, category) && !same(p.stock, "Out of Stock")).map(p => salePrice(p)).filter(n => n > 0);
         return prices.length ? Math.min(...prices) : 0;
       };
       const women = lowest("Women Clothing"), shoes = lowest("Footwear");
