@@ -36,8 +36,8 @@
   <link rel="preconnect" href="https://iuturwbelrhwtdijuesg.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="image" href="model-1-mobile.webp" media="(max-width: 768px)" fetchpriority="high">
-  <link rel="preload" as="image" href="model-1.webp" media="(min-width: 769px)" fetchpriority="high">
+  <link rel="preload" as="image" href="banner-mobile.webp" media="(max-width: 768px)" fetchpriority="high">
+  <link rel="preload" as="image" href="banner-desktop.webp" media="(min-width: 769px)" fetchpriority="high">
 
   <!-- Non-blocking Fonts & Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -97,6 +97,9 @@
       --cream: #f8f4ed;
       --sand: #eee6d6;
       --ink: #17130d;
+      --shop: #e6e2d6;
+      --shop-card: #f1eee4;
+      --shop-img: #ddd8ca;
       --ease: cubic-bezier(.2, .7, .2, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -115,6 +118,7 @@
     .footer-links { margin: 14px 0 0; font-size: 12px; } .footer-links a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; opacity: .85; } .footer-links a:hover { color: var(--gold); opacity: 1; }
     .site-header { position: sticky; top: 0; z-index: 40; background: var(--black); border-bottom: 1px solid var(--gold-line); }
     .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 5%; transition: padding .25s; }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo { width: 62px; height: 62px; border: 1px solid var(--gold); border-radius: 50%; overflow: hidden; flex-shrink: 0; transition: width .25s, height .25s; }
     .logo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.2); }
@@ -123,7 +127,7 @@
     .is-scrolled .header-row { padding-top: 7px; padding-bottom: 7px; }
     .is-scrolled .logo { width: 42px; height: 42px; }
     .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
-    .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold-line); background: var(--panel); color: var(--gold); display: flex; align-items: center; justify-content: center; position: relative; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold-line); background: var(--panel); color: var(--gold); display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
     .icon-btn:hover { border-color: var(--gold); }
     .cart-count { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--gold); color: var(--black); font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .cart-count.bump { animation: bump .5s var(--ease); }
@@ -136,48 +140,18 @@
     nav a { font-size: 11px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--cream); }
     nav a:hover { color: var(--gold); }
 
-    /* ---------- Hero with three models ---------- */
-    .hero { --hero-h: clamp(500px, calc(100vh - 180px), 660px); position: relative; overflow: hidden; color: var(--cream);
-      background: radial-gradient(ellipse 52% 72% at 70% 56%, rgba(247, 168, 12, .2), transparent 72%), var(--black); }
-    .hero-inner { max-width: 1440px; height: var(--hero-h); margin: 0 auto; padding: 0 3% 0 5%; display: flex; align-items: center; gap: 2%; }
-    .hero-copy { flex: 1 1 34%; min-width: 250px; position: relative; z-index: 3; }
-    .hero-copy h2 { font: 500 clamp(34px, 4.4vw, 64px)/1.12 "Playfair Display", serif; color: var(--gold); text-wrap: balance; }
-    .hero-copy p { font-size: 14px; line-height: 1.8; max-width: 36ch; margin: 18px 0 26px; }
-    .looks { flex: 0 1 calc(var(--hero-h) * 1.62); min-width: 0; display: flex; align-items: center; justify-content: center; gap: 2.2%; }
-    .looks { position: relative; }
-    .look { translate: calc(var(--mx, 0) * var(--depth) * 1px) calc(var(--my, 0) * var(--depth) * .6px + var(--sy, 0) * var(--lift) * 1px); transition: translate .35s ease-out; }
-    .look-center { width: 38%; position: relative; z-index: 2; --depth: 7; --lift: -.04; }
-    .look-left, .look-right { width: 29%; --depth: -15; --lift: -.13; }
-    .look .arch { position: relative; aspect-ratio: 5 / 7; padding: 1px; overflow: hidden; border-radius: 16px; -webkit-clip-path: none; clip-path: none; background: var(--gold-line); isolation: isolate; box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .9); }
-    .look-center .arch { background: var(--gold); box-shadow: 0 20px 46px -16px rgba(247, 168, 12, .5); }
-    .arch picture { display: contents; }
-    .look .arch-in { display: block; width: 100%; height: 100%; overflow: hidden; background: var(--panel); border-radius: 15px; transform: translateZ(0); }
-    .look .arch img { -webkit-clip-path: none; clip-path: none; object-position: center top; transform-origin: 50% 22%; animation: breathe 9s ease-in-out infinite alternate; }
-    /* a soft gold light passes over each frame */
-    .look .arch::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-130%);
-      background: linear-gradient(112deg, transparent 38%, rgba(255, 228, 170, .34) 50%, transparent 62%); animation: shine 6.5s ease-in-out infinite; }
-    .look-center .arch { animation: float 6s ease-in-out infinite; }
-    .look-left .arch { animation: float 7s ease-in-out -2.4s infinite; }
-    .look-right .arch { animation: float 7.6s ease-in-out -4.8s infinite; }
-    .look-center .arch::after { animation-delay: 1.8s; }
-    .look-left .arch::after { animation-delay: 2.5s; }
-    .look-right .arch::after { animation-delay: 3.2s; }
-    /* entrance: middle rises, the two sides glide in */
-    .hero.play .look-center { animation: from-center 1.25s var(--ease) .05s backwards; }
-    .hero.play .look-left { animation: from-left 1.35s var(--ease) .4s backwards; }
-    .hero.play .look-right { animation: from-right 1.35s var(--ease) .65s backwards; }
-    .hero.play .hero-copy > * { animation: rise .9s var(--ease) .8s backwards; }
-    .hero.play .hero-copy > :nth-child(2) { animation-delay: .98s; }
-    .hero.play .hero-copy > :nth-child(3) { animation-delay: 1.16s; }
-    .hero.offstage .look .arch, .hero.offstage .look .arch::after, .hero.offstage .look img { animation-play-state: paused; }
-    @keyframes from-center { from { transform: translateY(38%) scale(.86); } }
-    @keyframes from-below { from { opacity: 0; transform: translateY(38%) scale(.86); } }
-    @keyframes from-left { from { opacity: 0; transform: translateX(-85%) rotate(-7deg) scale(.92); } }
-    @keyframes from-right { from { opacity: 0; transform: translateX(85%) rotate(7deg) scale(.92); } }
-    @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
-    @keyframes float { 50% { transform: translateY(-12px); } }
-    @keyframes breathe { from { transform: scale(1); } to { transform: scale(1.09); } }
-    @keyframes shine { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }
+    /* ---------- Hero banner ---------- */
+    .hero-banner { position: relative; background: var(--black); overflow: hidden; }
+    .hero-banner picture { display: block; }
+    .hero-banner img { display: block; width: 100%; height: auto; max-height: 74vh; object-fit: cover; object-position: 50% 50%; }
+    /* a little shade on the left of the photo only, behind the words */
+    .hero-banner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(5, 5, 4, .72), rgba(5, 5, 4, 0) 42%); }
+    .hero-banner-copy { position: absolute; left: 5%; top: 50%; transform: translateY(-50%); max-width: 34%; z-index: 2; }
+    .hero-banner-copy h2 { font: 500 clamp(30px, 3.8vw, 62px)/1.1 "Playfair Display", serif; color: var(--gold); text-shadow: 0 2px 14px rgba(0, 0, 0, .55); }
+    .hero-banner-copy h2 span { display: block; }
+    .hero-banner-copy .btn { margin-top: 20px; }
+    #categories { padding-top: 22px; }
+    #categories .heading { margin-bottom: 22px; }
 
     .btn { display: inline-block; background: var(--gold); border: 1px solid var(--gold); color: var(--ink); padding: 14px 28px; border-radius: 30px; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; transition: background .25s, color .25s; }
     @media (hover: hover) { .btn:hover { background: transparent; color: var(--gold); } }
@@ -191,7 +165,7 @@
     .section { padding: 68px 5%; }
     .section-dark { background: var(--black); color: var(--cream); }
     .section-sub { background: var(--panel); color: var(--cream); border-top: 1px solid var(--gold-line); }
-    .section-light { background: var(--cream); }
+    .section-light { background: var(--shop); }
     .heading { text-align: center; margin-bottom: 34px; }
     .heading h2 { font: 500 clamp(27px, 3.6vw, 42px)/1.2 "Playfair Display", serif; }
     .heading h2::after { content: ""; display: block; width: 54px; height: 2px; background: var(--gold); margin: 12px auto 0; }
@@ -207,16 +181,16 @@
     /* ---------- Products ---------- */
     .products-wrap { max-width: 1440px; margin: 0 auto; }
     .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 2px 2px 14px; }
-    .chip { flex-shrink: 0; padding: 9px 18px; border-radius: 22px; border: 1px solid #cdbd9c; background: transparent; font-size: 11px; font-weight: 600; color: var(--ink); transition: background .2s, color .2s, border-color .2s; }
+    .chip { flex-shrink: 0; padding: 9px 18px; border-radius: 22px; border: 1px solid #bfb79f; background: transparent; font-size: 11px; font-weight: 600; color: var(--ink); transition: background .2s, color .2s, border-color .2s; }
     .chip:hover { border-color: var(--gold); }
     .chip.active { background: var(--black); border-color: var(--black); color: var(--gold); }
     .filter-status { scroll-margin-top: 130px; text-align: center; font-size: 11px; color: #6b604d; margin-bottom: 18px; min-height: 16px; }
     .link-btn { background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; font-size: inherit; font-weight: 700; color: var(--ink); margin-left: 10px; padding: 4px; }
 
     .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 26px 20px; }
-    .product { background: #fff; border: 1px solid #e7c987; border-radius: 14px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; min-width: 0; transition: transform .35s var(--ease), box-shadow .35s, border-color .35s; }
+    .product { background: var(--shop-card); border: 1px solid #d6cdb4; border-radius: 14px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; min-width: 0; transition: transform .35s var(--ease), box-shadow .35s, border-color .35s; }
     @media (hover: hover) { .product:hover { transform: translateY(-6px); border-color: var(--gold); box-shadow: 0 18px 34px -18px rgba(23, 19, 13, .55); } }
-    .product-image { position: relative; aspect-ratio: 5 / 7; overflow: hidden; background: var(--sand); }
+    .product-image { position: relative; aspect-ratio: 5 / 7; overflow: hidden; background: var(--shop-img); }
     .product-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease), opacity .5s; }
     .product-image .second { opacity: 0; }
     @media (hover: hover) {
@@ -235,7 +209,7 @@
     .section-light .btn:active { color: var(--gold); background: var(--black); border-color: var(--black); }
     .empty { padding: 44px 12px; font-size: 13px; line-height: 1.8; }
     .empty .btn { margin: 16px 6px 0; }
-    .skeleton { border-radius: 14px; aspect-ratio: 5 / 9; background: #ece3d1; animation: pulse 1s ease-in-out infinite alternate; }
+    .skeleton { border-radius: 14px; aspect-ratio: 5 / 9; background: var(--shop-img); animation: pulse 1s ease-in-out infinite alternate; }
     @keyframes pulse { to { opacity: .5; } }
 
     /* ---------- Rise on scroll ---------- */
@@ -262,7 +236,7 @@
     .heading.reveal h2::after { transform: scaleX(0); }
     .heading.reveal.in h2::after { transform: none; }
 
-    /* ---------- Bag panel ---------- */
+    /* ---------- Side panels (bag, product, menu) ---------- */
     .bag-panel { position: fixed; inset: 0 0 0 auto; width: min(400px, 100%); height: 100dvh; max-height: none; max-width: none; margin: 0; border: 0; border-left: 1px solid var(--gold); background: var(--cream); color: var(--ink); padding: 0; }
     .bag-panel[open] { display: flex; flex-direction: column; animation: slide-in .4s var(--ease); }
     .bag-panel::backdrop { background: rgba(0, 0, 0, .6); }
@@ -282,10 +256,19 @@
     .bag-foot .btn:hover { background: var(--black); border-color: var(--black); color: var(--gold); }
     .bag-foot .link-btn { margin: 0; font-size: 12px; }
 
-    /* ---------- Sliding away ---------- */
     .bag-panel[open].closing { animation: slide-out .26s ease-in forwards; }
     @keyframes slide-out { to { transform: translateX(100%); } }
     html:has(.bag-panel[open]) { overflow: hidden; }
+
+    /* ---------- Menu panel (opens from the left) ---------- */
+    .menu-panel { inset: 0 auto 0 0; border-left: 0; border-right: 1px solid var(--gold); width: min(320px, 86%); }
+    .menu-panel[open] { animation: slide-in-left .4s var(--ease); }
+    .menu-panel[open].closing { animation: slide-out-left .26s ease-in forwards; }
+    @keyframes slide-in-left { from { transform: translateX(-100%); } }
+    @keyframes slide-out-left { to { transform: translateX(-100%); } }
+    .menu-list { list-style: none; padding: 8px 16px; overflow-y: auto; }
+    .menu-list button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #e3d8c1; padding: 16px 4px; font: 500 17px "Playfair Display", serif; color: var(--ink); }
+    .menu-list button:active { color: #a8761a; }
 
     /* ---------- Product side panel ---------- */
     .product-panel { width: min(440px, 93%); }
@@ -313,10 +296,6 @@
     .product-panel .bag-foot .btn:disabled { opacity: .55; cursor: default; }
     .product-panel .bag-foot a.link-btn { color: var(--ink); }
 
-    @media screen and (min-width: 769px) and (max-width: 1000px) {
-      .hero { --hero-h: 480px; }
-    }
-
     /* ---------- Questions ---------- */
     .faq { background: var(--black); color: var(--cream); padding: 16px 14px 0; }
     .faq-box { max-width: 520px; margin: 0 auto; border: 1px solid var(--gold-line); border-radius: 26px; background: var(--panel); }
@@ -337,27 +316,39 @@
     .faq-list details p { font-size: 12px; line-height: 1.7; opacity: .85; padding-bottom: 12px; }
     .plain-link { text-align: center; margin: 14px 0; font-size: 12px; font-weight: 600; text-decoration: underline; }
 
+    /* ---------- Marquee ---------- */
+    .marquee { background: var(--panel); border-top: 1px solid var(--gold-line); border-bottom: 1px solid var(--gold-line); overflow: hidden; padding: 9px 0; }
+    .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+    .marquee span { flex: none; padding: 0 26px; font: 500 14px/1 "Playfair Display", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--cream); }
+    .marquee span::after { content: "\2726"; margin-left: 52px; color: var(--gold); font-size: 11px; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    @media screen and (max-width: 1000px) {
+      .marquee { padding: 10px 0; } .marquee span { font-size: 12px; padding: 0 18px; }
+    }
+
     @media screen and (max-width: 768px) {
       section { scroll-margin-top: 56px; }
       .header-row, .is-scrolled .header-row { padding: 7px 12px; }
+      .header-left { gap: 8px; }
       .logo, .is-scrolled .logo { width: 40px; height: 40px; }
       .brand { gap: 9px; }
-      .brand h1 { font-size: clamp(14px, 4.3vw, 18px); letter-spacing: 1px; }
+      .brand h1 { font-size: clamp(13px, 4vw, 18px); letter-spacing: 1px; }
       .brand p { font-size: 7px; letter-spacing: 1.2px; margin-top: 3px; }
       .icon-btn { width: 36px; height: 36px; }
+      .header-actions { gap: 6px; }
       .search-container { padding: 0 12px 10px; }
       nav { gap: 22px; padding: 10px 12px; }
       nav a { font-size: 10px; letter-spacing: .8px; }
 
-
-      .hero-inner { flex-direction: column; align-items: stretch; height: auto; gap: 0; padding: 22px 0 0; }
-      .looks { flex: none; width: 100%; max-width: 520px; margin: 0 auto; padding: 0 8px; gap: 0; }
-      .look-center { width: 44%; margin: 0 -2.5%; }
-      .look-left, .look-right { width: 31%; }
-      .hero-copy { order: 2; flex: none; min-width: 0; margin-top: -88px; padding: 38px 16px 18px; text-align: center; background: linear-gradient(0deg, var(--black) 42%, rgba(5, 5, 4, .78) 68%, rgba(5, 5, 4, 0)); }
-      .hero-copy h2 { font-size: clamp(21px, 6.4vw, 30px); text-shadow: 0 3px 14px rgba(0, 0, 0, .9); }
-      .hero-copy p { display: none; }
-      .hero-copy .btn { margin-top: 12px; padding: 10px 20px; font-size: 10px; }
+      .hero-banner img { height: 82vw; max-height: none; object-position: 50% 100%; }
+      /* soft shade at the bottom, over the feet, so the words are easy to read and the faces stay clear */
+      .hero-banner::after { background: linear-gradient(0deg, rgba(5, 5, 4, .78) 0, rgba(5, 5, 4, .45) 26%, rgba(5, 5, 4, 0) 48%); }
+      .hero-banner-copy { left: 0; right: 0; top: auto; bottom: 14px; transform: none; max-width: none; text-align: center; padding: 0 12px; }
+      .hero-banner-copy h2 { font-size: clamp(22px, 6.2vw, 27px); }
+      .hero-banner-copy h2 span { display: inline; }
+      .hero-banner-copy .btn { margin-top: 10px; padding: 10px 22px; font-size: 10px; }
+      #categories { padding-top: 20px; }
 
       .section { padding: 34px 12px; }
       .section-light { padding-left: 8px; padding-right: 8px; }
@@ -378,46 +369,6 @@
       .trust-item svg { width: 18px; height: 18px; }
     }
 
-
-    /* ---------- Hero upgrade: fuller, brighter, moving ---------- */
-    .hero-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .hero-word { position: absolute; left: 50%; top: 52%; translate: -50% -50%; font: 700 clamp(120px, 19vw, 340px)/1 "Playfair Display", serif; letter-spacing: .06em; color: transparent; -webkit-text-stroke: 1px rgba(247, 168, 12, .16); white-space: nowrap; animation: drift 24s ease-in-out infinite alternate; }
-    .hero-arch { position: absolute; right: 12%; bottom: -2%; height: 104%; width: auto; max-width: 46%; opacity: .55; }
-    .hero-arch path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s var(--ease) .5s forwards; }
-    .sp { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px 3px rgba(247, 168, 12, .6); opacity: 0; animation: twinkle 5s ease-in-out infinite; }
-    .s1 { left: 8%; top: 22%; } .s2 { left: 30%; top: 78%; animation-delay: 1.2s; } .s3 { left: 52%; top: 12%; animation-delay: 2.4s; } .s4 { right: 8%; top: 36%; animation-delay: 3.1s; } .s5 { right: 22%; top: 84%; animation-delay: 4s; }
-    .hero-inner { position: relative; z-index: 1; }
-    .hero-copy h2 { background: linear-gradient(100deg, #f7a80c 0%, #ffe2a0 38%, #f7a80c 55%, #c98400 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: gleam 7s ease-in-out 2s infinite; }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
-    .btn.ghost { background: transparent; color: var(--cream); border-color: rgba(247, 168, 12, .6); }
-    @media (hover: hover) { .btn.ghost:hover { background: var(--gold); color: var(--ink); } }
-    .marquee { background: var(--panel); border-top: 1px solid var(--gold-line); border-bottom: 1px solid var(--gold-line); overflow: hidden; padding: 13px 0; }
-    .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
-    .marquee span { flex: none; padding: 0 26px; font: 500 14px/1 "Playfair Display", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--cream); }
-    .marquee span::after { content: "\2726"; margin-left: 52px; color: var(--gold); font-size: 11px; }
-    @keyframes marquee { to { transform: translateX(-50%); } }
-    @keyframes draw { to { stroke-dashoffset: 0; } }
-    @keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
-    @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
-    @keyframes gleam { 0%, 60% { background-position: 100% 0; } 100% { background-position: 0 0; } }
-    @media screen and (min-width: 1001px) {
-      .hero { --hero-h: clamp(580px, calc(100vh - 170px), 760px); background: radial-gradient(ellipse 46% 70% at 68% 55%, rgba(247, 168, 12, .26), transparent 70%), radial-gradient(ellipse 30% 50% at 6% 90%, rgba(247, 168, 12, .1), transparent 70%), var(--black); }
-      .hero-inner { max-width: 1680px; padding: 0 3% 0 6%; }
-      .hero-copy { flex: 1 1 32%; }
-      .hero-copy h2 { font-size: clamp(44px, 5vw, 84px); }
-      .hero-copy p { font-size: 16px; max-width: 34ch; }
-      .looks { flex: 0 1 calc(var(--hero-h) * 1.78); gap: 1.6%; }
-      .look-center { width: 39%; }
-      .look-left, .look-right { width: 30%; }
-    }
-    @media screen and (max-width: 1000px) {
-      .hero-word { font-size: 38vw; top: 40%; }
-      .hero-arch { right: 50%; translate: 50% 0; height: 70%; max-width: 90%; }
-      .hero-cta { justify-content: center; }
-      .hero-cta .btn.ghost { display: none; }
-      .marquee { padding: 10px 0; } .marquee span { font-size: 12px; padding: 0 18px; }
-    }
-    @media (prefers-reduced-motion: reduce) { .hero-arch path { stroke-dashoffset: 0; } .sp { opacity: .8; } .hero-copy h2 { animation: none; } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -436,15 +387,20 @@
 
   <header class="site-header" id="siteHeader">
     <div class="header-row">
-      <a class="brand" href="#home" aria-label="FARYAL EXCLUSIVE home">
-        <div class="logo">
-          <img src="logo.png" srcset="logo-mobile.png 135w, logo.png 512w" sizes="(max-width: 768px) 40px, 62px" alt="FARYAL EXCLUSIVE Logo" width="62" height="62" decoding="async">
-        </div>
-        <div>
-          <h1>FARYAL EXCLUSIVE</h1>
-          <p>TIMELESS STYLE ELEGANT WOMAN</p>
-        </div>
-      </a>
+      <div class="header-left">
+        <button type="button" class="icon-btn" onclick="openMenu()" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <a class="brand" href="#home" aria-label="FARYAL EXCLUSIVE home">
+          <div class="logo">
+            <img src="logo.png" srcset="logo-mobile.png 135w, logo.png 512w" sizes="(max-width: 768px) 40px, 62px" alt="FARYAL EXCLUSIVE Logo" width="62" height="62" decoding="async">
+          </div>
+          <div>
+            <h1>FARYAL EXCLUSIVE</h1>
+            <p>TIMELESS STYLE ELEGANT WOMAN</p>
+          </div>
+        </a>
+      </div>
       <div class="header-actions">
         <button type="button" class="icon-btn" id="searchToggle" onclick="toggleSearchInput()" aria-label="Search" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -470,41 +426,17 @@
   </nav>
 
   <main>
-    <section class="hero play" id="home">
-      <div class="hero-bg" aria-hidden="true">
-        <span class="hero-word">EXCLUSIVE</span>
-        <svg class="hero-arch" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#f7a80c" stroke-width="1.4"><path pathLength="1" d="M20 560V230C20 110 100 30 200 8C300 30 380 110 380 230V560"/><path pathLength="1" d="M52 560V240C52 135 118 62 200 40C282 62 348 135 348 240V560" stroke-opacity=".55"/></svg>
-        <i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i><i class="sp s5"></i>
-      </div>
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <h2>Elegance in Every Detail</h2>
-          <p>Pakistani clothing and footwear. Express your style with Faryal Exclusive.</p>
-          <div class="hero-cta"><a class="btn" href="#categories">Discover Your Style</a><a class="btn ghost" href="#products">Shop All</a></div>
-        </div>
-        <div class="looks">
-          <div class="look look-left">
-            <span class="arch"><span class="arch-in"><picture>
-              <source media="(max-width: 768px)" srcset="model-2-mobile.webp">
-              <img src="model-2.webp" fetchpriority="low" alt="Model in a magenta embroidered festive outfit" width="420" height="672" decoding="async">
-            </picture></span></span>
-          </div>
-          <div class="look look-center">
-            <span class="arch"><span class="arch-in"><picture>
-              <source media="(max-width: 768px)" srcset="model-1-mobile.webp">
-              <img src="model-1.webp" alt="Model in an aqua embroidered lehenga with a peach dupatta" width="420" height="672" decoding="async" fetchpriority="high">
-            </picture></span></span>
-          </div>
-          <div class="look look-right">
-            <span class="arch"><span class="arch-in"><picture>
-              <source media="(max-width: 768px)" srcset="model-3-mobile.webp">
-              <img src="model-3.webp" fetchpriority="low" alt="Model in a mustard embroidered long suit" width="420" height="672" decoding="async">
-            </picture></span></span>
-          </div>
-        </div>
+    <section class="hero-banner" id="home">
+      <picture>
+        <source media="(max-width: 768px)" srcset="banner-mobile.webp" width="895" height="1120">
+        <img src="banner-desktop.webp" alt="Models in Pakistani festive outfits at a marble palace" width="1344" height="601" fetchpriority="high" decoding="async">
+      </picture>
+      <div class="hero-banner-copy">
+        <h2>Elegance in <span>Every Detail</span></h2>
+        <a class="btn" href="#categories">Discover Your Style</a>
       </div>
     </section>
-    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Ready to Wear</span><span>Three Piece</span><span>Footwear</span><span>Men</span><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Ready to Wear</span><span>Three Piece</span><span>Footwear</span><span>Men</span></div></div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Maxis</span><span>Sarees</span><span>Two Piece</span><span>Ready to Wear</span><span>Footwear</span><span>Men</span><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Maxis</span><span>Sarees</span><span>Two Piece</span><span>Ready to Wear</span><span>Footwear</span><span>Men</span></div></div>
 
     <section class="section section-dark" id="categories">
       <div class="heading">
@@ -553,9 +485,13 @@
         <p>Choose your preferred outfit style.</p>
       </div>
       <div class="arch-grid">
-        <button type="button" class="arch-card" data-value="Three Piece" onclick="filterType('Three Piece')">
-          <span class="arch"><img src="three-piece.jpg" width="200" height="300" alt="Three Piece" loading="lazy" decoding="async"></span>
-          <span class="arch-name">Three Piece</span>
+        <button type="button" class="arch-card" data-value="Maxis" onclick="filterType('Maxis')">
+          <span class="arch"><img src="maxis.jpg" width="200" height="300" alt="Maxis" loading="lazy" decoding="async"></span>
+          <span class="arch-name">Maxis</span>
+        </button>
+        <button type="button" class="arch-card" data-value="Sarees" onclick="filterType('Sarees')">
+          <span class="arch"><img src="sarees.jpg" width="200" height="300" alt="Sarees" loading="lazy" decoding="async"></span>
+          <span class="arch-name">Sarees</span>
         </button>
         <button type="button" class="arch-card" data-value="Two Piece" onclick="filterType('Two Piece')">
           <span class="arch"><img src="two-piece.jpg" width="200" height="300" alt="Two Piece" loading="lazy" decoding="async"></span>
@@ -674,6 +610,24 @@
       <p class="footer-copy">© 2026 FARYAL EXCLUSIVE · ALL RIGHTS RESERVED</p>
     </div>
   </footer>
+
+  <dialog class="bag-panel menu-panel" id="menuPanel" aria-label="Menu">
+    <div class="bag-head">
+      <h2>Menu</h2>
+      <button type="button" class="icon-btn" onclick="closeMenu()" aria-label="Close menu">&#10005;</button>
+    </div>
+    <ul class="menu-list">
+      <li><button type="button" onclick="menuGo('all')">All Products</button></li>
+      <li><button type="button" onclick="menuGo('type','Maxis')">Maxis</button></li>
+      <li><button type="button" onclick="menuGo('type','Sarees')">Sarees</button></li>
+      <li><button type="button" onclick="menuGo('type','Two Piece')">2 Piece</button></li>
+      <li><button type="button" onclick="menuGo('type','Ready To Wear')">Ready to Wear</button></li>
+      <li><button type="button" onclick="menuGo('collection','Festive Collection')">Festive Collection</button></li>
+      <li><button type="button" onclick="menuGo('collection','Summer Collection')">Summer Collection</button></li>
+      <li><button type="button" onclick="menuGo('collection','Winter Collection')">Winter Collection</button></li>
+      <li><button type="button" onclick="menuGo('category','Footwear')">Footwear</button></li>
+    </ul>
+  </dialog>
 
   <dialog class="bag-panel" id="bagPanel" aria-labelledby="bagTitle">
     <div class="bag-head">
@@ -1134,7 +1088,7 @@ let storeProducts = [];
       }
     }
 
-    // Both side panels slide out before they close
+    // All side panels slide out before they close
     function slideClose(panel, after) {
       if (!panel.open || panel.classList.contains("closing")) return;
       const finish = () => {
@@ -1160,6 +1114,45 @@ let storeProducts = [];
     bagPanel.addEventListener("click", event => {
       if (event.target === bagPanel) closeBag();
     });
+
+    /* ---------- Menu ---------- */
+    const menuPanel = document.getElementById("menuPanel");
+
+    function openMenu() {
+      if (typeof menuPanel.showModal === "function" && !menuPanel.open) menuPanel.showModal();
+    }
+
+    function closeMenu(after) {
+      slideClose(menuPanel, after);
+    }
+
+    menuPanel.addEventListener("cancel", event => {
+      event.preventDefault();
+      closeMenu();
+    });
+
+    menuPanel.addEventListener("click", event => {
+      if (event.target === menuPanel) closeMenu();
+    });
+
+    // kind: all | type | collection | category
+    function menuGo(kind, value) {
+      closeMenu(() => {
+        resetFilters();
+        hideSubSections();
+        clearSearch();
+        if (kind === "type") {
+          activeClothingType = value;
+        } else if (kind === "collection") {
+          activeCategory = "Women Clothing";
+          activeCollection = value;
+        } else if (kind === "category") {
+          activeCategory = value;
+        }
+        renderStoreProducts();
+        scrollToProducts();
+      });
+    }
 
     function removeFromBag(index) {
       cart = readCart();
@@ -1363,39 +1356,6 @@ let storeProducts = [];
     // Keep the bag count correct when the customer comes back to this page
     window.addEventListener("pageshow", () => updateCount());
     updateCount();
-
-    /* ---------- Hero motion ---------- */
-    (function () {
-      const hero = document.getElementById("home");
-
-      // The entrance plays again whenever the visitor scrolls back to the top
-      if ("IntersectionObserver" in window) {
-        new IntersectionObserver(([entry]) => {
-          hero.classList.toggle("offstage", !entry.isIntersecting);
-          if (!entry.isIntersecting) hero.classList.remove("play");
-          else if (entry.intersectionRatio >= 0.25) hero.classList.add("play");
-        }, { threshold: [0, 0.25] }).observe(hero);
-      }
-
-      if (reducedMotion) return;
-
-      // Frames move at different speeds while scrolling
-      window.addEventListener("scroll", () => {
-        if (window.scrollY < 900) hero.style.setProperty("--sy", Math.round(window.scrollY));
-      }, { passive: true });
-
-      // On a computer the frames also follow the mouse a little
-      hero.addEventListener("pointermove", event => {
-        if (event.pointerType !== "mouse") return;
-        const box = hero.getBoundingClientRect();
-        hero.style.setProperty("--mx", ((event.clientX - box.left) / box.width * 2 - 1).toFixed(2));
-        hero.style.setProperty("--my", ((event.clientY - box.top) / box.height * 2 - 1).toFixed(2));
-      });
-      hero.addEventListener("pointerleave", () => {
-        hero.style.setProperty("--mx", 0);
-        hero.style.setProperty("--my", 0);
-      });
-    })();
 
     /* ---------- Products from Supabase ---------- */
     const CACHE_KEY = "faryal_supabase_products_v9";
