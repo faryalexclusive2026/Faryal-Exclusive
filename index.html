@@ -329,6 +329,15 @@
     .marquee span::after { content: "\2726"; margin-left: 52px; color: var(--gold); font-size: 11px; }
     @keyframes marquee { to { transform: translateX(-50%); } }
 
+    /* ---------- Offer banner (builds itself from the live offers) ---------- */
+    .offer-bar { background: var(--gold); color: var(--black); overflow: hidden; padding: 10px 0; border-bottom: 1px solid rgba(5, 5, 4, .25); cursor: pointer; }
+    .offer-bar[hidden] { display: none; }
+    .offer-track { display: flex; width: max-content; animation: marquee 28s linear infinite; }
+    .offer-track span { flex: none; padding: 0 22px; font: 700 13px/1 Montserrat, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    .offer-track span::after { content: "\2726"; margin-left: 44px; font-size: 11px; }
+    @media (hover: hover) { .offer-bar:hover .offer-track { animation-play-state: paused; } }
+    @media screen and (max-width: 1000px) { .offer-track span { font-size: 11.5px; padding: 0 16px; } .offer-track span::after { margin-left: 32px; } }
+
     @media screen and (max-width: 1000px) {
       .marquee { padding: 10px 0; } .marquee span { font-size: 12px; padding: 0 18px; }
     }
@@ -443,6 +452,7 @@
       </div>
     </section>
     <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Maxis</span><span>Sarees</span><span>Two Piece</span><span>Ready to Wear</span><span>Footwear</span><span>Men</span><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Maxis</span><span>Sarees</span><span>Two Piece</span><span>Ready to Wear</span><span>Footwear</span><span>Men</span></div></div>
+    <div class="offer-bar" id="offerBar" hidden role="button" tabindex="0" aria-label="Sale on now. Show products on sale"><div class="offer-track" id="offerTrack"></div></div>
 
     <section class="section section-dark" id="categories">
       <div class="heading">
@@ -1384,7 +1394,8 @@ let storeProducts = [];
     const CACHE_KEY = "faryal_supabase_products_v10";
 
     function loadProductsWithPinnedFirst(items) {
-      return [...(items || [])].sort((a, b) => {
+      // Products marked Unlisted in the admin panel are hidden from the shop
+      return [...(items || [])].filter(p => p.is_listed !== false).sort((a, b) => {
         const aPinned = a.is_pinned ? 1 : 0;
         const bPinned = b.is_pinned ? 1 : 0;
 
@@ -1441,7 +1452,56 @@ let storeProducts = [];
       if (women && shoes) document.getElementById("priceAnswer").textContent = `Women's outfits start at ${money(women)} and footwear starts at ${money(shoes)}.`;
     }
 
+    // Builds the yellow offer banner from the offers that are live right now
+    // (sale_percent and offer_label set in the admin panel). No offers = no banner.
+    function buildOfferBar() {
+      const bar = document.getElementById("offerBar"), track = document.getElementById("offerTrack");
+      if (!bar || !track) return;
+
+      const groups = new Map();
+      storeProducts.forEach(p => {
+        const pct = salePercent(p);
+        if (!pct || same(p.stock, "Out of Stock")) return;
+        const label = String(p.offer_label || "").trim();
+        const key = label.toLowerCase();
+        const g = groups.get(key) || { label, min: pct, max: pct };
+        g.min = Math.min(g.min, pct);
+        g.max = Math.max(g.max, pct);
+        groups.set(key, g);
+      });
+
+      if (!groups.size) { bar.hidden = true; track.innerHTML = ""; return; }
+
+      const texts = Array.from(groups.values())
+        .sort((a, b) => b.max - a.max)
+        .map(g => {
+          const off = g.min === g.max ? `${g.max}% OFF` : `Up to ${g.max}% OFF`;
+          return g.label ? `${g.label} · ${off}` : `Sale · ${off}`;
+        });
+
+      // Repeat the messages until one half is wide enough, then double it for a seamless loop
+      let half = texts.slice();
+      while (half.length < 8) half = half.concat(texts);
+      const html = half.map(t => `<span>${safeText(t)}</span>`).join("");
+      track.innerHTML = html + html;
+      bar.hidden = false;
+    }
+
+    function showOffers() {
+      const bar = document.getElementById("offerBar");
+      resetFilters();
+      hideSubSections();
+      clearSearch();
+      visibleProducts = storeProducts.filter(p => salePercent(p) > 0);
+      setStatus(`On sale: ${visibleProducts.length} products`, true);
+      renderCards(visibleProducts);
+      scrollToProducts();
+    }
+    document.getElementById("offerBar").addEventListener("click", showOffers);
+    document.getElementById("offerBar").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showOffers(); } });
+
     function showProducts() {
+      buildOfferBar();
       updatePriceAnswer();
       buildChips();
       renderStoreProducts();
@@ -1465,7 +1525,7 @@ let storeProducts = [];
           storeProducts = loadProductsWithPinnedFirst(cached);
           showProducts();
           // Quietly refresh; new data is used from the next filter or visit
-          fetchProducts().then(fresh => { storeProducts = fresh; }).catch(error => console.error(error));
+          fetchProducts().then(fresh => { storeProducts = fresh; buildOfferBar(); }).catch(error => console.error(error));
           return;
         }
 
