@@ -26,10 +26,24 @@ content="Shop Pakistani designer suits, luxury fashion and accessories online at
 
 <meta name="twitter:card" content="summary_large_image">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://iuturwbelrhwtdijuesg.supabase.co" crossorigin>
+<script>
+/* Speed: ask the database for this product straight away, without waiting for the big Supabase script */
+(function () {
+  var id = new URLSearchParams(location.search).get("id");
+  if (!id) return;
+  var url = "https://iuturwbelrhwtdijuesg.supabase.co/rest/v1/products?select=*&limit=1&id=eq." + encodeURIComponent(id);
+  window.__productReq = fetch(url, { headers: { apikey: "sb_publishable_T9KQDQuceL5WH08Zr0GypA_7i9qPjSz", Accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rows) { return rows && rows[0] ? rows[0] : null; })
+    .catch(function () { return null; });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
   <style>
     :root { --black: #050504; --panel: #100e0a; --gold: #f7a80c; --gold-line: rgba(247, 168, 12, .35); --cream: #f8f4ed; --sand: #efe7d8; --ink: #17130d; --muted: #6b604d; --line: #e3d8c1; --ease: cubic-bezier(.2, .7, .2, 1); }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -229,9 +243,10 @@ content="Shop Pakistani designer suits, luxury fashion and accessories online at
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
   if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
+  n.queue=[];
+  window.__loadFb=function(){t=b.createElement(e);t.async=!0;
   t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window,document,'script',
+  s.parentNode.insertBefore(t,s)}}(window,document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1326149822925422');
   fbq('track', 'PageView');
@@ -247,20 +262,31 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 ;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
 
 
-  ttq.load('DC4RCUBC77U703IGP32G');
-  ttq.page();
+  window.__loadTt=function(){ttq.load('DC4RCUBC77U703IGP32G');ttq.page();};
 }(window, document, 'ttq');
 }
 </script>
 <!-- TikTok Pixel Code End --> 
    <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-0QMVXR631N"></script>
+<script>window.__loadGa=function(){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-0QMVXR631N";document.head.appendChild(s);};</script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
   if (!window.IS_PREVIEW) gtag('config', 'G-0QMVXR631N');
+</script>
+<script>
+/* Speed: start Meta, TikTok and Google tracking 5 seconds in, or on the first touch/scroll/click, whichever comes first */
+(function () {
+  var done = false;
+  function go() {
+    if (done) return; done = true;
+    ["__loadFb", "__loadTt", "__loadGa"].forEach(function (k) { try { if (window[k]) window[k](); } catch (e) {} });
+  }
+  setTimeout(go, 5000);
+  ["scroll", "touchstart", "pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, go, { once: true, passive: true }); });
+})();
 </script>
 </head>
 <body>
@@ -381,12 +407,25 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     <button type="button" class="step next" id="nextModalBtn" onclick="changeModalImage(1)" aria-label="Next photo">&#8250;</button>
   </dialog>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
 // New page code; the marked blocks are filled from the current product.html by build_product.py
 const SUPABASE_URL = "https://iuturwbelrhwtdijuesg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_T9KQDQuceL5WH08Zr0GypA_7i9qPjSz";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabaseClient = null;
+let clientPromise = null;
+// The Supabase library is only needed for related products, reviews and sending a review
+function ensureClient() {
+  if (supabaseClient) return Promise.resolve(supabaseClient);
+  if (!clientPromise) clientPromise = new Promise(resolve => {
+    const make = () => { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); resolve(supabaseClient); };
+    if (window.supabase) return make();
+    const tag = document.createElement("script");
+    tag.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    tag.onload = make;
+    document.head.appendChild(tag);
+  });
+  return clientPromise;
+}
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let selectedColor = '';
@@ -742,11 +781,14 @@ async function fetchProductDetails() {
 }
 
 async function loadProductFromSupabase(productId) {
-  const { data, error } = await supabaseClient
-    .from('products')
-    .select('*')
-    .eq('id', productId)
-    .single();
+  let data = window.__productReq ? await window.__productReq : null;
+  let error = null;
+  if (!data) {   // early request failed: ask again the normal way
+    const client = await ensureClient();
+    const res = await client.from('products').select('*').eq('id', productId).single();
+    data = res.data;
+    error = res.error;
+  }
 
   if (error || !data) {
     console.error("Fetch Error:", error);
@@ -765,14 +807,7 @@ async function loadProductFromSupabase(productId) {
       cleanPath = cleanPath.substring(8);
     }
 
-    const { data: publicData } = supabaseClient
-      .storage
-      .from("Product")
-      .getPublicUrl(cleanPath);
-
-    if (publicData && publicData.publicUrl) {
-      galleryImages.push(publicData.publicUrl);
-    }
+    galleryImages.push(SUPABASE_URL + "/storage/v1/object/public/Product/" + encodeURI(cleanPath));
   }
 
   if (galleryImages.length === 0 && data.image_url) {
@@ -914,7 +949,7 @@ function renderProduct(prod) {
     </button>`).join('');
 
   const thumbs = images.length > 1 ? `<div class="thumbs">${images.map((url, i) => `
-    <button type="button" class="${i ? '' : 'on'}" data-index="${i}" aria-label="Photo ${i + 1}"><img src="${safeText(url)}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
+    <button type="button" class="${i ? '' : 'on'}" data-index="${i}" aria-label="Photo ${i + 1}"><img data-src="${safeText(url)}" alt="" decoding="async"></button>`).join('')}</div>` : '';
 
   const colorHtml = colors.length ? `
     <div class="option" id="colorOption">
@@ -974,6 +1009,16 @@ function renderProduct(prod) {
         <p style="white-space:pre-line;overflow-wrap:anywhere;">${safeText(prod.description || 'Exclusive Pakistani designer outfit crafted with premium quality fabric.')}</p>
       </div>
     </div>`;
+
+  // Small photos start loading only after the big photo has appeared
+  const loadThumbs = () => box.querySelectorAll('.thumbs img[data-src]').forEach(t => { t.src = t.dataset.src; t.removeAttribute('data-src'); });
+  const firstPhoto = box.querySelector('.slides img');
+  if (firstPhoto && !firstPhoto.complete) {
+    firstPhoto.addEventListener('load', loadThumbs, { once: true });
+    firstPhoto.addEventListener('error', loadThumbs, { once: true });
+  } else {
+    loadThumbs();
+  }
 
   // Gallery: swipe, arrows and small photos stay in step
   const track = document.getElementById('slides');
@@ -1122,6 +1167,7 @@ function addToCart() {
 
 /* ---------- Related products ---------- */
 async function loadRelatedProducts(prod) {
+  await ensureClient();
   const relatedGrid = document.getElementById("related-products-grid");
   const relatedSection = document.getElementById("related-products-section");
   if (!relatedGrid || !relatedSection) return;
@@ -1334,6 +1380,7 @@ async function handleReviewPhotosChange() {
 }
 
 async function uploadReviewImages(productId) {
+  await ensureClient();
   const uploadedUrls = [];
   const bucketName = "Product";
 
@@ -1377,6 +1424,7 @@ async function uploadReviewImages(productId) {
 }
 
 async function loadReviews() {
+  await ensureClient();
   const productId = getProductIdFromUrl();
   const reviewsList = document.getElementById("reviewsList");
   if (!productId || !reviewsList) return;
@@ -1442,6 +1490,7 @@ document.getElementById("reviewsList").addEventListener("click", event => {
 
 async function submitReview(event) {
   event.preventDefault();
+  await ensureClient();
   const productId = getProductIdFromUrl();
   const name = document.getElementById("reviewerName").value.trim();
   const comment = document.getElementById("reviewText").value.trim();
@@ -1506,14 +1555,26 @@ async function submitReview(event) {
 const HOME_PAGE = window.IS_PREVIEW ? "new.html" : "index.html";
 document.querySelectorAll(".home-link").forEach(a => { a.href = HOME_PAGE; });
 
-window.addEventListener("DOMContentLoaded", () => {
-  updateCartCount();
-  fetchProductDetails();
-  loadReviews();
-});
+function lazyLoadReviews() {
+  let started = false;
+  const run = () => { if (!started) { started = true; loadReviews(); } };
+  const section = document.querySelector(".reviews");
+  if ("IntersectionObserver" in window && section) {
+    new IntersectionObserver((entries, observer) => {
+      if (entries[0].isIntersecting) { observer.disconnect(); run(); }
+    }, { rootMargin: "800px" }).observe(section);
+  }
+  setTimeout(run, 4000);
+}
+
+// This script sits at the end of the page, so everything above already exists: no need to wait
+updateCartCount();
+fetchProductDetails();
+lazyLoadReviews();
 // Keep the bag count correct when the customer comes back to this page
 window.addEventListener("pageshow", () => updateCartCount());
   </script>
+  <script src="product-zoom.js" defer></script>
   <script src="site.js" defer></script>
 </body>
 </html>
