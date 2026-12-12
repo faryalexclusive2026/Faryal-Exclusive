@@ -1,59 +1,46 @@
 /*!
- * Faryal Exclusive - Product Image Zoom
- * Desktop: hover lens + zoom pane (like nureh.pk)
- * Phone/tablet: tap image -> fullscreen viewer with pinch, drag, double-tap zoom
+ * Faryal Exclusive - product page add-on
+ *  1) Desktop: hover zoom (gold lens on the photo + big zoom pane on the right, like nureh.pk)
+ *  2) Phone: small photos sit BELOW the main photo (desktop layout is untouched)
  *
- * Setup: add before </body> in product.html
+ * Add this line in the product page, just above <script src="site.js" defer></script>:
  *   <script src="product-zoom.js" defer></script>
- * If zoom does not appear, change CONFIG.selector below to your main product image.
  */
 (function () {
   'use strict';
 
   var CONFIG = {
-    // CSS selector(s) of the MAIN product image (not the small thumbnails)
-    selector: '#mainImage, #main-image, #productImage, .main-image img, .product-main-image, .product-main img, .product-gallery .main img, .product-image img',
-    zoom: 2.5,          // desktop zoom strength
-    maxLightboxZoom: 5, // phone max zoom
-    paneGap: 16
+    selector: '.slides img',   // main product photo(s) on the product page
+    zoom: 2.5,                 // how much bigger the zoom pane shows the photo
+    gap: 16,                   // space between photo and zoom pane (px)
+    minWidth: 861              // desktop layout starts here (same as the page's own breakpoint)
   };
 
-  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
   /* ---------- styles ---------- */
-  var css = [
-    '.fz-target{cursor:zoom-in;-webkit-tap-highlight-color:transparent}',
-    '.fz-lens{position:fixed;pointer-events:none;z-index:99990;display:none;',
-    '  background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.8)}',
-    '.fz-pane{position:fixed;pointer-events:none;z-index:99991;display:none;',
-    '  background-color:#fff;background-repeat:no-repeat;border-radius:10px;',
-    '  box-shadow:0 12px 40px rgba(0,0,0,.28);border:1px solid rgba(212,175,55,.6)}',
-    '.fz-box{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.94);',
-    '  display:none;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}',
-    '.fz-box.on{display:block}',
-    '.fz-box img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;',
-    '  transform-origin:0 0;will-change:transform;-webkit-user-drag:none;pointer-events:none}',
-    '.fz-close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;',
-    '  border:1px solid rgba(212,175,55,.8);background:rgba(0,0,0,.6);color:#d4af37;',
-    '  font-size:26px;line-height:42px;text-align:center;cursor:pointer;z-index:2}',
-    '.fz-hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;',
-    '  color:rgba(255,255,255,.7);font:13px sans-serif;pointer-events:none}'
-  ].join('');
   var st = document.createElement('style');
-  st.textContent = css;
+  st.textContent =
+    '.fz-lens{position:fixed;display:none;pointer-events:none;z-index:99990;' +
+    'background:rgba(247,168,12,.14);border:1px solid rgba(247,168,12,.9)}' +
+    '.fz-pane{position:fixed;display:none;pointer-events:none;z-index:99991;' +
+    'background-color:#fff;background-repeat:no-repeat;border-radius:14px;' +
+    'border:1px solid rgba(247,168,12,.55);box-shadow:0 20px 50px -18px rgba(0,0,0,.45)}' +
+    /* phone: small photos go under the big photo, whatever order the page built them in */
+    '@media (max-width:860px){' +
+    '.pdp .gallery{display:flex;flex-direction:column;justify-content:flex-start}' +
+    '.pdp .gallery .stage{order:1;flex:none;width:100%}' +
+    '.pdp .gallery .thumbs{order:2;padding-bottom:4px}' +
+    '}';
   document.head.appendChild(st);
 
-  function bigSrc(img) {
-    return img.getAttribute('data-zoom-src') || img.currentSrc || img.src;
-  }
-  function isTarget(el) {
-    return el && el.tagName === 'IMG' && el.matches(CONFIG.selector);
-  }
-
-  /* ---------- desktop: lens + pane ---------- */
+  /* ---------- desktop hover zoom ---------- */
   var lens, pane, active = null;
 
-  function ensureHover() {
+  function desktopOk() {
+    return window.innerWidth >= CONFIG.minWidth &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  }
+
+  function build() {
     if (lens) return;
     lens = document.createElement('div'); lens.className = 'fz-lens';
     pane = document.createElement('div'); pane.className = 'fz-pane';
@@ -61,29 +48,41 @@
     document.body.appendChild(pane);
   }
 
-  function hideHover() {
+  function hide() {
     active = null;
     if (lens) { lens.style.display = 'none'; pane.style.display = 'none'; }
   }
 
-  function moveHover(e) {
+  function clamp(v, a, b) { return Math.min(Math.max(v, a), b); }
+
+  // The page shows photos with object-fit: contain, so find where the photo really is inside the box
+  function photoRect(img) {
+    var r = img.getBoundingClientRect();
+    var nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !nh) return { box: r, l: r.left, t: r.top, w: r.width, h: r.height };
+    var k = Math.min(r.width / nw, r.height / nh);
+    var w = nw * k, h = nh * k;
+    return { box: r, l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w: w, h: h };
+  }
+
+  function show(e) {
     var img = active;
     if (!img) return;
-    var r = img.getBoundingClientRect();
+    var c = photoRect(img);
     var z = CONFIG.zoom;
-    var lw = r.width / z, lh = r.height / z;
-    var lx = Math.min(Math.max(e.clientX - r.left - lw / 2, 0), r.width - lw);
-    var ly = Math.min(Math.max(e.clientY - r.top - lh / 2, 0), r.height - lh);
+    var lw = c.w / z, lh = c.h / z;
+    var lx = clamp(e.clientX - c.l - lw / 2, 0, c.w - lw);
+    var ly = clamp(e.clientY - c.t - lh / 2, 0, c.h - lh);
 
-    var sideRoom = window.innerWidth - r.right - CONFIG.paneGap;
-    var inner = sideRoom < r.width;  // not enough room on the right -> zoom inside the image
+    // not enough room on the right -> zoom inside the photo itself
+    var inner = window.innerWidth - (c.box.right + CONFIG.gap) < c.w;
 
-    pane.style.width = r.width + 'px';
-    pane.style.height = r.height + 'px';
-    pane.style.top = r.top + 'px';
-    pane.style.left = (inner ? r.left : r.right + CONFIG.paneGap) + 'px';
-    pane.style.backgroundImage = 'url("' + bigSrc(img) + '")';
-    pane.style.backgroundSize = (r.width * z) + 'px ' + (r.height * z) + 'px';
+    pane.style.width = c.w + 'px';
+    pane.style.height = c.h + 'px';
+    pane.style.top = c.t + 'px';
+    pane.style.left = (inner ? c.l : c.box.right + CONFIG.gap) + 'px';
+    pane.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")';
+    pane.style.backgroundSize = (c.w * z) + 'px ' + (c.h * z) + 'px';
     pane.style.backgroundPosition = (-lx * z) + 'px ' + (-ly * z) + 'px';
     pane.style.display = 'block';
 
@@ -92,136 +91,22 @@
     } else {
       lens.style.width = lw + 'px';
       lens.style.height = lh + 'px';
-      lens.style.left = (r.left + lx) + 'px';
-      lens.style.top = (r.top + ly) + 'px';
+      lens.style.left = (c.l + lx) + 'px';
+      lens.style.top = (c.t + ly) + 'px';
       lens.style.display = 'block';
     }
   }
 
-  if (canHover) {
-    document.addEventListener('mouseover', function (e) {
-      if (isTarget(e.target)) { ensureHover(); active = e.target; moveHover(e); }
-    });
-    document.addEventListener('mousemove', function (e) {
-      if (active) moveHover(e);
-    });
-    document.addEventListener('mouseout', function (e) {
-      if (e.target === active) hideHover();
-    });
-    window.addEventListener('scroll', hideHover, { passive: true });
-  }
-
-  /* ---------- phone: fullscreen pinch viewer ---------- */
-  var box, bimg, hintEl;
-  var scale = 1, tx = 0, ty = 0;
-  var pts = {};           // active pointers
-  var startDist = 0, startScale = 1, lastTap = 0;
-
-  function buildBox() {
-    if (box) return;
-    box = document.createElement('div'); box.className = 'fz-box';
-    bimg = document.createElement('img'); bimg.alt = '';
-    var x = document.createElement('div'); x.className = 'fz-close'; x.textContent = '\u00d7';
-    x.setAttribute('aria-label', 'Close');
-    hintEl = document.createElement('div'); hintEl.className = 'fz-hint';
-    hintEl.textContent = 'Pinch or double-tap to zoom';
-    box.appendChild(bimg); box.appendChild(x); box.appendChild(hintEl);
-    document.body.appendChild(box);
-
-    x.addEventListener('click', closeBox);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeBox(); });
-
-    box.addEventListener('pointerdown', onDown);
-    box.addEventListener('pointermove', onMove);
-    box.addEventListener('pointerup', onUp);
-    box.addEventListener('pointercancel', onUp);
-  }
-
-  function apply() {
-    // image is centred via left/top 50%; translate(-50%,-50%) then user transform
-    bimg.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ') translate(-50%,-50%)';
-  }
-  function reset() { scale = 1; tx = 0; ty = 0; apply(); }
-
-  function openBox(src) {
-    buildBox();
-    bimg.src = src;
-    reset();
-    box.classList.add('on');
-    document.documentElement.style.overflow = 'hidden';
-    setTimeout(function () { if (hintEl) hintEl.style.display = 'none'; }, 2500);
-    hintEl.style.display = 'block';
-  }
-  function closeBox() {
-    if (!box) return;
-    box.classList.remove('on');
-    document.documentElement.style.overflow = '';
-    pts = {};
-  }
-
-  function dist() {
-    var k = Object.keys(pts);
-    var a = pts[k[0]], b = pts[k[1]];
-    return Math.hypot(a.x - b.x, a.y - b.y);
-  }
-
-  function onDown(e) {
-    if (e.target.classList.contains('fz-close')) return;
-    box.setPointerCapture(e.pointerId);
-    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
-    if (Object.keys(pts).length === 2) { startDist = dist(); startScale = scale; }
-    if (Object.keys(pts).length === 1) {
-      var now = Date.now();
-      if (now - lastTap < 300) {            // double tap
-        if (scale > 1.2) { reset(); }
-        else {
-          var cx = window.innerWidth / 2, cy = window.innerHeight / 2;
-          scale = 2.5;
-          tx = (cx - e.clientX) * (scale - 1);
-          ty = (cy - e.clientY) * (scale - 1);
-          apply();
-        }
-      }
-      lastTap = now;
+  document.addEventListener('mouseover', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.matches(CONFIG.selector) && desktopOk()) {
+      build();
+      active = t;
+      show(e);
     }
-  }
-
-  function onMove(e) {
-    if (!pts[e.pointerId]) return;
-    var prev = pts[e.pointerId];
-    var n = Object.keys(pts).length;
-    if (n === 2) {
-      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
-      scale = Math.min(Math.max(startScale * dist() / startDist, 1), CONFIG.maxLightboxZoom);
-      apply();
-    } else if (n === 1 && scale > 1) {      // drag only when zoomed in
-      tx += e.clientX - prev.x;
-      ty += e.clientY - prev.y;
-      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
-      apply();
-    } else {
-      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
-    }
-  }
-
-  function onUp(e) {
-    delete pts[e.pointerId];
-    if (scale <= 1.01) reset();
-  }
-
-  /* tap on product image (touch devices) opens the viewer */
-  document.addEventListener('click', function (e) {
-    if (canHover) return;
-    if (isTarget(e.target)) { e.preventDefault(); openBox(bigSrc(e.target)); }
-  }, true);
-
-  /* mark the images so the cursor / tap hint shows (works for images loaded later too) */
-  function mark() {
-    var list = document.querySelectorAll(CONFIG.selector);
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].tagName === 'IMG') list[i].classList.add('fz-target');
-    }
-  }
-  mark();
-  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+  });
+  document.addEventListener('mousemove', function (e) { if (active) show(e); });
+  document.addEventListener('mouseout', function (e) { if (e.target === active) hide(); });
+  document.addEventListener('scroll', hide, true);   // also when the photo slider is swiped
+  window.addEventListener('resize', hide);
 })();
