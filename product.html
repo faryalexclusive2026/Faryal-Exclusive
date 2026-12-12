@@ -442,6 +442,10 @@ function safeText(value) {
 }
 
 const money = value => "Rs. " + Number(value || 0).toLocaleString("en-PK");
+// Offers: the admin panel saves a discount % on the product (sale_percent)
+const salePercent = p => { const n = Math.round(Number(p && p.sale_percent) || 0); return n > 0 && n <= 90 ? n : 0; };
+const salePrice = p => { const price = Number(p && p.price) || 0; return salePercent(p) ? Math.round(price * (100 - salePercent(p)) / 100) : price; };
+const priceHtml = p => salePercent(p) ? `<s style="opacity:.55;font-weight:500;margin-right:8px">${money(p.price)}</s>${money(salePrice(p))}` : money(p.price);
 const toList = value => String(value || "").split(",").map(v => v.trim()).filter(Boolean);
 const isOutOfStock = p => String(p.stock || "").trim().toLowerCase() === "out of stock";
 
@@ -825,7 +829,7 @@ loadRelatedProducts(currentProduct);
       content_ids: [String(currentProduct.id)],
       content_name: currentProduct.name,
       content_type: 'product',
-      value: Number(currentProduct.price || 0),
+      value: salePrice(currentProduct),
       currency: 'PKR'
     });
   }
@@ -839,7 +843,7 @@ function updateProductSEO(prod, images = []) {
     `${productName} – Shop Pakistani fashion online at Faryal Exclusive.`
   ).trim();
 
-  const price = Number(prod.price);
+  const price = salePrice(prod);
   const productUrl = "https://www.faryalexclusive.com/p/" + encodeURIComponent(prod.id);
 
   const imageList = images.filter(Boolean);
@@ -981,7 +985,8 @@ function renderProduct(prod) {
         ${prod.brand ? `<div class="brand-name">${safeText(prod.brand)}</div>` : ''}
         <h2 class="title">${safeText(name)}</h2>
         <div class="price-line">
-          <span class="price">${money(prod.price)}</span>
+          <span class="price">${priceHtml(prod)}</span>
+          ${salePercent(prod) ? `<span class="stock">${salePercent(prod)}% OFF${prod.offer_label ? " · " + safeText(prod.offer_label) : ""}</span>` : ''}
           ${stock && stock.toLowerCase() !== 'available' ? `<span class="stock">${safeText(stock)}</span>` : ''}
         </div>
       </div>
@@ -1047,7 +1052,7 @@ function renderProduct(prod) {
 
   // Phone: a buy bar appears once the main button is out of sight
   const barAdd = document.getElementById('barAdd');
-  document.getElementById('barPrice').textContent = money(prod.price);
+  document.getElementById('barPrice').textContent = money(salePrice(prod));
   barAdd.disabled = outOfStock;
   barAdd.textContent = outOfStock ? 'Out of Stock' : 'Add to Bag';
   if ('IntersectionObserver' in window) {
@@ -1141,6 +1146,8 @@ function addToCart() {
   const cart = readCart();
   cart.push({
     ...currentProduct,
+    price: salePrice(currentProduct),
+    original_price: Number(currentProduct.price || 0),
     imageUrls: galleryImages,
     selectedColor: selectedColor || 'Standard',
     selectedSize: selectedSize || 'Standard'
@@ -1154,7 +1161,7 @@ function addToCart() {
       content_ids: [String(currentProduct.id)],
       content_name: currentProduct.name,
       content_type: 'product',
-      value: Number(currentProduct.price || 0),
+      value: salePrice(currentProduct),
       currency: 'PKR'
     });
   }
@@ -1251,7 +1258,7 @@ async function loadRelatedProducts(prod) {
       <a class="product" href="?id=${safeText(p.id)}">
         <span><img src="${safeText(imgUrl)}" alt="${safeText(p.name)}" width="270" height="378" loading="lazy" decoding="async"></span>
         <h3>${safeText(p.name)}</h3>
-        <b>${money(p.price)}</b>
+        <b>${priceHtml(p)}</b>
       </a>`;
   }).join("");
 }
