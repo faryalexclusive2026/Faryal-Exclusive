@@ -1,6 +1,7 @@
 // Pages that search engines and AI assistants can read without JavaScript:
 //   /catalog                 all products and prices
 //   /p/123                   one product
+//   /collection/sarees       one collection
 //   /sitemap-products.xml    list of every product page
 // Everything is read live from Supabase (the same public key the website already uses).
 const SUPABASE_URL = "https://iuturwbelrhwtdijuesg.supabase.co";
@@ -16,6 +17,35 @@ const label = v => { const t = String(v || "").trim(); return t ? t[0].toUpperCa
 const stockOf = p => String(p.stock || "").trim();
 const inStock = p => stockOf(p).toLowerCase() !== "out of stock";
 const items = n => `${n} ${n === 1 ? "item" : "items"}`;
+
+// Same discount rule as the shop pages, so search results show the price customers pay
+const salePrice = p => {
+  const price = Number(p.price) || 0, pct = Math.round(Number(p.sale_percent) || 0);
+  return pct > 0 && pct <= 90 ? Math.round(price * (100 - pct) / 100) : price;
+};
+
+const listed = p => p.is_listed !== false;
+const same = (a, b) => String(a || "").trim().toLowerCase() === b.toLowerCase();
+const COLLECTIONS = [
+  { slug: "festive", name: "Festive & Wedding Collection", title: "Wedding & Festive Dresses for Women in Pakistan",
+    intro: "Embroidered suits, sarees and maxis for weddings and festive events.", has: p => same(p.collection, "Festive Collection") },
+  { slug: "winter", name: "Winter Collection", title: "Women's Winter Suits Online in Pakistan",
+    intro: "Winter suits for women, including dhanak and velvet, many with shawls.", has: p => same(p.collection, "Winter Collection") },
+  { slug: "three-piece", name: "3 Piece Suits", title: "Embroidered 3 Piece Suits Online in Pakistan",
+    intro: "Three piece suits for women: shirt, trouser and dupatta or shawl.", has: p => same(p.subcategory, "Three Piece") },
+  { slug: "two-piece", name: "2 Piece Suits", title: "2 Piece Suits for Women in Pakistan",
+    intro: "Two piece outfits for women.", has: p => same(p.subcategory, "Two Piece") },
+  { slug: "sarees", name: "Sarees", title: "Embroidered Net & Wedding Sarees Online in Pakistan",
+    intro: "Embroidered sarees for weddings and festive events.", has: p => same(p.subcategory, "Sarees") },
+  { slug: "maxis", name: "Maxis", title: "Embroidered Maxi Dresses for Women in Pakistan",
+    intro: "Embroidered maxis for weddings and festive events.", has: p => same(p.subcategory, "Maxis") }
+];
+const collectionLinks = () => COLLECTIONS.map(c => `<a href="/collection/${c.slug}">${esc(c.name)}</a>`).join("");
+
+const grid = list => `<ul class="grid">${list.map(p => {
+  const image = images(p)[0];
+  return `<li><a href="/p/${esc(p.id)}">${image ? `<img src="${esc(image)}" alt="${esc(p.name)}" width="300" height="400" loading="lazy">` : ""}<span>${esc(p.name)}</span><b>${money(salePrice(p))}${inStock(p) ? "" : " (Out of Stock)"}</b></a></li>`;
+}).join("")}</ul>`;
 
 function images(p) {
   let list = p.images;
@@ -99,7 +129,7 @@ td+td{white-space:nowrap}
 <main>
 ${body}
 </main>
-<footer><a href="/">${NAME}</a><a href="/catalog">All products</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms</a><a href="${WHATSAPP}">Contact on WhatsApp</a></footer>
+<footer><a href="/">${NAME}</a><a href="/catalog">All products</a>${collectionLinks()}<a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms</a><a href="${WHATSAPP}">Contact on WhatsApp</a></footer>
 </body>
 </html>`;
 }
@@ -107,7 +137,7 @@ ${body}
 const faqHtml = () => `<details class="faq"><summary>Questions before ordering</summary>${FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</details>`;
 
 function priceStats(list) {
-  const prices = list.map(p => Number(p.price)).filter(n => n > 0).sort((a, b) => a - b);
+  const prices = list.map(salePrice).filter(n => n > 0).sort((a, b) => a - b);
   if (!prices.length) return null;
   const mid = Math.floor(prices.length / 2);
   const median = prices.length % 2 ? prices[mid] : Math.round((prices[mid - 1] + prices[mid]) / 2);
@@ -144,10 +174,7 @@ function catalogPage(products) {
   const sections = groupBy(products, p => label(p.category)).map(([name, list]) => `
 <h2>${esc(name)}</h2>
 <p>Available to order: ${list.filter(inStock).length} of ${list.length} listed below.</p>
-<ul class="grid">${list.map(p => {
-    const image = images(p)[0];
-    return `<li><a href="/p/${esc(p.id)}">${image ? `<img src="${esc(image)}" alt="${esc(p.name)}" width="300" height="400" loading="lazy">` : ""}<span>${esc(p.name)}</span><b>${money(p.price)}${inStock(p) ? "" : " (Out of Stock)"}</b></a></li>`;
-  }).join("")}</ul>`).join("");
+${grid(list)}`).join("");
 
   const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Karachi" });
 
@@ -174,6 +201,32 @@ ${faqHtml()}`
   });
 }
 
+function collectionPage(c, products) {
+  const list = products.filter(c.has);
+  const s = priceStats(list);
+  const path = `/collection/${c.slug}`;
+  const range = s ? `${items(s.count)}, ${money(s.low)} to ${money(s.high)}.` : "";
+  return layout({
+    title: `${c.title} | ${NAME}`,
+    description: `${c.intro} ${range} Cash on Delivery, nationwide delivery.`.slice(0, 160),
+    path,
+    image: list.length ? images(list[0])[0] : undefined,
+    schema: [
+      { "@context": "https://schema.org", "@type": "CollectionPage", name: c.title, url: SITE + path,
+        mainEntity: { "@type": "ItemList", numberOfItems: list.length,
+          itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: `${SITE}/p/${p.id}` })) } },
+      { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
+        { "@type": "ListItem", position: 2, name: c.name, item: SITE + path } ] }
+    ],
+    body: `
+<h1>${esc(c.title)}</h1>
+<p>${esc(c.intro)} ${range} Delivery is Rs. 250 anywhere in Pakistan. Pay by Cash on Delivery or Easypaisa.</p>
+${grid(list)}
+${faqHtml()}`
+  });
+}
+
 function productPage(p, reviews) {
   const list = images(p);
   const name = String(p.name || "Product").trim();
@@ -181,7 +234,8 @@ function productPage(p, reviews) {
   const url = `${SITE}/p/${p.id}`;
   const stock = stockOf(p) || "Please ask on WhatsApp";
   const description = String(p.description || "").trim();
-  const price = Number(p.price);
+  const price = salePrice(p);
+  const section = COLLECTIONS.find(c => c.slug !== "festive" && c.slug !== "winter" && c.has(p)) || COLLECTIONS.find(c => c.has(p));
 
   const product = { "@context": "https://schema.org", "@type": "Product", name, url, sku: String(p.id), image: list };
   if (description) product.description = description;
@@ -191,6 +245,11 @@ function productPage(p, reviews) {
     product.offers = { "@type": "Offer", url, priceCurrency: "PKR", price, seller: { "@type": "OnlineStore", name: NAME, url: SITE } };
     const state = { "available": "InStock", "limited stock": "LimitedAvailability", "out of stock": "OutOfStock" }[stockOf(p).toLowerCase()];
     if (state) product.offers.availability = "https://schema.org/" + state;
+    product.offers.shippingDetails = { "@type": "OfferShippingDetails",
+      shippingRate: { "@type": "MonetaryAmount", value: 250, currency: "PKR" },
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "PK" } };
+    product.offers.hasMerchantReturnPolicy = { "@type": "MerchantReturnPolicy", applicableCountry: "PK",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 7 };
   }
   // Ratings are added only when real reviews exist and are shown on this page
   const rated = reviews.filter(r => Number(r.rating) >= 1 && Number(r.rating) <= 5);
@@ -202,13 +261,13 @@ function productPage(p, reviews) {
   }
 
   return layout({
-    title: `${name} | ${NAME}`,
+    title: `${name}${brand && !name.toLowerCase().includes(brand.toLowerCase()) ? " by " + brand : ""} - Price in Pakistan | ${NAME}`,
     description: `${name}: ${money(price)} at ${NAME}. ${description.replace(/\s+/g, " ")}`.slice(0, 160),
     path: `/p/${p.id}`,
     image: list[0],
     schema: [product, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
-      { "@type": "ListItem", position: 2, name: "Products", item: SITE + "/catalog" },
+      { "@type": "ListItem", position: 2, name: section ? section.name : "Products", item: section ? `${SITE}/collection/${section.slug}` : SITE + "/catalog" },
       { "@type": "ListItem", position: 3, name, item: url } ] }],
     body: `
 <h1>${esc(name)}</h1>
@@ -218,6 +277,7 @@ ${brand ? `<p>Brand: ${esc(brand)}</p>` : ""}
 <p>It costs ${money(price)} plus Rs. 250 delivery. Stock status: ${esc(stock)}.</p>
 <a class="btn" href="/product.html?id=${esc(p.id)}">Choose options and order</a><a class="btn" href="${WHATSAPP}">Ask on WhatsApp</a>
 ${description ? `<h2>Product details</h2><p class="text">${esc(description)}</p>` : ""}
+${section ? `<p><a href="/collection/${section.slug}">See more: ${esc(section.name)}</a></p>` : ""}
 <h2>Customer reviews</h2>
 ${rated.length ? rated.map(r => `<h3>${esc(r.user_name || "Customer")}: ${Number(r.rating)} out of 5</h3><p>${esc(r.comment)}</p>`).join("")
   : `<p>There are no reviews for this item yet. You can write the first one on the order page.</p>`}
@@ -248,14 +308,19 @@ module.exports = async (req, res) => {
       return send(200, "text/html", productPage(rows[0], reviews));
     }
 
-    const products = await read("products?select=*&order=id.desc&limit=1000");
+    const products = await (await read("products?select=*&order=id.desc&limit=1000")).filter(listed);
 
     if (type === "sitemap") {
-      const urls = [`${SITE}/`, `${SITE}/catalog`, ...products.map(p => `${SITE}/p/${p.id}`)];
+      const urls = [`${SITE}/`, `${SITE}/catalog`, ...COLLECTIONS.filter(c => products.some(c.has)).map(c => `${SITE}/collection/${c.slug}`), ...products.map(p => `${SITE}/p/${p.id}`)];
       return send(200, "application/xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${esc(u)}</loc></url>`).join("\n")}
 </urlset>`);
+    }
+
+    if (type === "collection") {
+      const c = COLLECTIONS.find(x => x.slug === String(req.query.id || ""));
+      return c ? send(200, "text/html", collectionPage(c, products)) : notFound();
     }
 
     return send(200, "text/html", catalogPage(products));
