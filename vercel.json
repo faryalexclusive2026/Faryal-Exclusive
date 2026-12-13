@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/catalog", "destination": "/api/page?type=catalog" },
     { "source": "/p/:id", "destination": "/api/page?type=product&id=:id" },
+    { "source": "/collection/:id", "destination": "/api/page?type=collection&id=:id" },
     { "source": "/sitemap-products.xml", "destination": "/api/page?type=sitemap" }
   ],
   "headers": [
