@@ -27,18 +27,28 @@ const salePrice = p => {
 const listed = p => p.is_listed !== false;
 const same = (a, b) => String(a || "").trim().toLowerCase() === b.toLowerCase();
 const COLLECTIONS = [
-  { slug: "festive", name: "Festive & Wedding Collection", title: "Wedding & Festive Dresses for Women in Pakistan",
-    intro: "Embroidered suits, sarees and maxis for weddings and festive events.", has: p => same(p.collection, "Festive Collection") },
-  { slug: "winter", name: "Winter Collection", title: "Women's Winter Suits Online in Pakistan",
-    intro: "Winter suits for women, including dhanak and velvet, many with shawls.", has: p => same(p.collection, "Winter Collection") },
-  { slug: "three-piece", name: "3 Piece Suits", title: "Embroidered 3 Piece Suits Online in Pakistan",
-    intro: "Three piece suits for women: shirt, trouser and dupatta or shawl.", has: p => same(p.subcategory, "Three Piece") },
+  { slug: "festive", name: "Festive & Wedding Collection", title: "Party Wear & Wedding Dresses for Women in Pakistan",
+    intro: "Party wear and wedding dresses for women: embroidered suits, sarees and maxis.", has: p => same(p.collection, "Festive Collection") },
+  { slug: "winter", name: "Winter Collection", title: "Ladies Winter Suits & Winter Dresses in Pakistan",
+    intro: "Ladies winter suits and winter dresses, including dhanak and velvet, many with shawls.", has: p => same(p.collection, "Winter Collection") },
+  { slug: "three-piece", name: "3 Piece Suits", title: "3 Piece Suits for Ladies - Embroidered, Online in Pakistan",
+    intro: "Embroidered 3 piece suits for ladies: shirt, trouser and dupatta or shawl.", has: p => same(p.subcategory, "Three Piece") },
   { slug: "two-piece", name: "2 Piece Suits", title: "2 Piece Suits for Women in Pakistan",
     intro: "Two piece outfits for women.", has: p => same(p.subcategory, "Two Piece") },
-  { slug: "sarees", name: "Sarees", title: "Embroidered Net & Wedding Sarees Online in Pakistan",
-    intro: "Embroidered sarees for weddings and festive events.", has: p => same(p.subcategory, "Sarees") },
+  { slug: "sarees", name: "Sarees", title: "Net Sarees for Wedding & Party Wear in Pakistan",
+    intro: "Embroidered net sarees for weddings and party wear.", has: p => same(p.subcategory, "Sarees") },
   { slug: "maxis", name: "Maxis", title: "Embroidered Maxi Dresses for Women in Pakistan",
-    intro: "Embroidered maxis for weddings and festive events.", has: p => same(p.subcategory, "Maxis") }
+    intro: "Embroidered maxis for weddings and festive events.", has: p => same(p.subcategory, "Maxis") },
+  { slug: "velvet", name: "Velvet Suits", title: "Velvet Suit Designs for Women in Pakistan",
+    intro: "Velvet suits and velvet shawl outfits for winter and festive wear.", has: p => /\bvelvet\b/i.test(p.name) },
+  { slug: "dhanak", name: "Dhanak Suits", title: "Dhanak Suits for Women - Ladies Winter Suits",
+    intro: "Dhanak winter suits for ladies, many with wool shawls.", has: p => /\bdhanak\b/i.test(p.name) },
+  { slug: "chiffon", name: "Chiffon Suits", title: "Embroidered Chiffon Suits in Pakistan",
+    intro: "Embroidered chiffon suits and outfits with chiffon dupattas for party wear.", has: p => /\bchiffon\b/i.test(p.name) },
+  { slug: "organza", name: "Organza Suits", title: "Embroidered Organza Suits in Pakistan",
+    intro: "Outfits with embroidered organza for party and festive wear.", has: p => /\borganza\b/i.test(p.name) },
+  { slug: "shamoz-silk", name: "Shamoz Silk Dresses", title: "Shamoz Silk Dresses for Women in Pakistan",
+    intro: "Embroidered shamoz silk suits and kaftans for women.", has: p => /\bshamoz\b/i.test(p.name) }
 ];
 const collectionLinks = () => COLLECTIONS.map(c => `<a href="/collection/${c.slug}">${esc(c.name)}</a>`).join("");
 
