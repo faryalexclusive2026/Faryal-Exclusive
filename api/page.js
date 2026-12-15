@@ -80,7 +80,7 @@ async function read(query) {
 }
 
 const FAQ = [
-  ["How much is delivery?", "Delivery costs Rs. 250. Cash on Delivery orders also pay a Rs. 100 COD tax (government fee)."],
+  ["How much is delivery?", "Delivery costs Rs. 99 anywhere in Pakistan, for Cash on Delivery and Easypaisa."],
   ["How can you pay?", "You can pay by Cash on Delivery or by Easypaisa."],
   ["Where do you deliver?", "Faryal Exclusive offers nationwide delivery in Pakistan."],
   ["Can you return or exchange an order?", "Yes, there is a 7-day return and exchange option. Message us on WhatsApp to start one."],
@@ -231,7 +231,7 @@ function collectionPage(c, products) {
     ],
     body: `
 <h1>${esc(c.title)}</h1>
-<p>${esc(c.intro)} ${range} Delivery is Rs. 250 anywhere in Pakistan. Pay by Cash on Delivery or Easypaisa.</p>
+<p>${esc(c.intro)} ${range} Delivery is Rs. 99 anywhere in Pakistan. Pay by Cash on Delivery or Easypaisa.</p>
 ${grid(list)}
 ${faqHtml()}`
   });
@@ -240,7 +240,7 @@ ${faqHtml()}`
 function productPage(p, reviews) {
   const list = images(p);
   const name = String(p.name || "Product").trim();
-  const brand = String(p.brand || "").trim();
+
   const url = `${SITE}/p/${p.id}`;
   const stock = stockOf(p) || "Please ask on WhatsApp";
   const description = String(p.description || "").trim();
@@ -249,14 +249,14 @@ function productPage(p, reviews) {
 
   const product = { "@context": "https://schema.org", "@type": "Product", name, url, sku: String(p.id), image: list };
   if (description) product.description = description;
-  if (brand) product.brand = { "@type": "Brand", name: brand };
+
   if (p.category) product.category = label(p.category);
   if (price > 0) {
     product.offers = { "@type": "Offer", url, priceCurrency: "PKR", price, seller: { "@type": "OnlineStore", name: NAME, url: SITE } };
     const state = { "available": "InStock", "limited stock": "LimitedAvailability", "out of stock": "OutOfStock" }[stockOf(p).toLowerCase()];
     if (state) product.offers.availability = "https://schema.org/" + state;
     product.offers.shippingDetails = { "@type": "OfferShippingDetails",
-      shippingRate: { "@type": "MonetaryAmount", value: 250, currency: "PKR" },
+      shippingRate: { "@type": "MonetaryAmount", value: 99, currency: "PKR" },
       shippingDestination: { "@type": "DefinedRegion", addressCountry: "PK" } };
     product.offers.hasMerchantReturnPolicy = { "@type": "MerchantReturnPolicy", applicableCountry: "PK",
       returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 7 };
@@ -271,7 +271,7 @@ function productPage(p, reviews) {
   }
 
   return layout({
-    title: `${name}${brand && !name.toLowerCase().includes(brand.toLowerCase()) ? " by " + brand : ""} - Price in Pakistan | ${NAME}`,
+    title: `${name} - Price in Pakistan | ${NAME}`,
     description: `${name}: ${money(price)} at ${NAME}. ${description.replace(/\s+/g, " ")}`.slice(0, 160),
     path: `/p/${p.id}`,
     image: list[0],
@@ -281,10 +281,10 @@ function productPage(p, reviews) {
       { "@type": "ListItem", position: 3, name, item: url } ] }],
     body: `
 <h1>${esc(name)}</h1>
-${brand ? `<p>Brand: ${esc(brand)}</p>` : ""}
+
 <div class="photos">${list.map((src, i) => `<img src="${esc(src)}" alt="${esc(name)}, photo ${i + 1}"${i ? ' loading="lazy"' : ""}>`).join("")}</div>
 <h2>Price and availability</h2>
-<p>It costs ${money(price)} plus Rs. 250 delivery. Stock status: ${esc(stock)}.</p>
+<p>It costs ${money(price)} plus Rs. 99 delivery. Stock status: ${esc(stock)}.</p>
 <a class="btn" href="/product.html?id=${esc(p.id)}">Choose options and order</a><a class="btn" href="${WHATSAPP}">Ask on WhatsApp</a>
 ${description ? `<h2>Product details</h2><p class="text">${esc(description)}</p>` : ""}
 ${section ? `<p><a href="/collection/${section.slug}">See more: ${esc(section.name)}</a></p>` : ""}
