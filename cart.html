@@ -153,7 +153,7 @@ gtag('js', new Date());
         <div class="card"><div id="cartItems"></div></div>
         <div class="card side" id="bagSummary">
           <div class="total" id="cartTotal">Total: Rs. <span>0</span></div>
-          <p class="note">Delivery Rs. 250. Cash on Delivery orders also pay a Rs. 100 COD tax (Govt. fee).</p>
+          <p class="note">Delivery Rs. 99 anywhere in Pakistan.</p>
           <button class="btn wide" type="button" id="checkoutBtn" onclick="openCheckout()">Continue to Checkout</button>
           <p class="note" id="cartMessage"></p>
         </div>
@@ -212,9 +212,8 @@ gtag('js', new Date());
             <h3>Order Summary</h3>
             <div id="checkoutItems"></div>
             <div class="row"><span>Products Total</span><strong id="checkoutSubtotal">Rs. 0</strong></div>
-            <div class="row"><span>Delivery Charges</span><strong>Rs. 250</strong></div>
-            <div class="row" id="codTaxRow"><span>COD Tax (Govt. Fee)</span><strong id="checkoutCodTax">Rs. 100</strong></div>
-            <div class="row grand"><span>Total Payable</span><strong id="checkoutTotal">Rs. 350</strong></div>
+            <div class="row"><span>Delivery Charges</span><strong>Rs. 99</strong></div>
+            <div class="row grand"><span>Total Payable</span><strong id="checkoutTotal">Rs. 99</strong></div>
 
             <h3>Payment Method</h3>
             <label class="payment-option"><input type="radio" name="paymentMethod" value="COD" checked> Cash on Delivery</label>
@@ -376,12 +375,7 @@ gtag('js', new Date());
     }
 
     function updateCheckoutTotals() {
-      const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
-      const isCOD = selectedPayment && selectedPayment.value === "COD";
-      const codTax = isCOD ? 100 : 0;
-      // The COD tax line shows only when it is charged
-      document.getElementById("codTaxRow").style.display = isCOD ? "" : "none";
-      document.getElementById("checkoutTotal").textContent = money(productsTotal() + 250 + codTax);
+      document.getElementById("checkoutTotal").textContent = money(productsTotal() + 99);
     }
 
     document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
@@ -435,11 +429,10 @@ gtag('js', new Date());
       const address = document.getElementById("customerAddress").value.trim();
 
       const subtotal = cart.reduce((sum, p) => sum + Number(p.price || 0), 0);
-      const deliveryCharges = 250;
+      const deliveryCharges = 99;
       
       const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
-      const codTax = paymentMethod === "COD" ? 100 : 0;
-      const grandTotal = subtotal + deliveryCharges + codTax;
+      const grandTotal = subtotal + deliveryCharges;
 
       const transactionId = paymentMethod === "Easypaisa" ? document.getElementById("transactionId").value.trim() : "";
 
