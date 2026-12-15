@@ -58,7 +58,7 @@
   {"@context": "https://schema.org", "@type": "OnlineStore", "name": "Faryal Exclusive", "url": "https://www.faryalexclusive.com", "logo": "https://www.faryalexclusive.com/logo.png", "description": "Faryal Exclusive is an online store for Pakistani women's clothing and footwear. Nationwide delivery, Cash on Delivery or Easypaisa.", "currenciesAccepted": "PKR", "areaServed": {"@type": "Country", "name": "Pakistan"}, "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": "https://wa.me/message/FCLR2FNZDITIG1"}, "sameAs": ["https://www.instagram.com/faryalexclusive26", "https://www.facebook.com/share/1AY1t4yX2f/", "https://tiktok.com/@faryalexclucive", "https://whatsapp.com/channel/0029VbDOC5KI7BeFDOmc0b1Z"]}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much is delivery?", "acceptedAnswer": {"@type": "Answer", "text": "Delivery costs Rs. 250. Cash on Delivery orders also pay a Rs. 100 COD tax (government fee)."}}, {"@type": "Question", "name": "How can you pay?", "acceptedAnswer": {"@type": "Answer", "text": "You can pay by Cash on Delivery or by Easypaisa."}}, {"@type": "Question", "name": "Where do you deliver?", "acceptedAnswer": {"@type": "Answer", "text": "Faryal Exclusive offers nationwide delivery in Pakistan."}}, {"@type": "Question", "name": "Can you return or exchange an order?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, there is a 7-day return and exchange option. Message us on WhatsApp to start one."}}, {"@type": "Question", "name": "How do you order?", "acceptedAnswer": {"@type": "Answer", "text": "Add a product to your bag, open checkout, and enter your name, phone number and delivery address."}}]}
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much is delivery?", "acceptedAnswer": {"@type": "Answer", "text": "Delivery costs Rs. 99 anywhere in Pakistan, for Cash on Delivery and Easypaisa."}}, {"@type": "Question", "name": "How can you pay?", "acceptedAnswer": {"@type": "Answer", "text": "You can pay by Cash on Delivery or by Easypaisa."}}, {"@type": "Question", "name": "Where do you deliver?", "acceptedAnswer": {"@type": "Answer", "text": "Faryal Exclusive offers nationwide delivery in Pakistan."}}, {"@type": "Question", "name": "Can you return or exchange an order?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, there is a 7-day return and exchange option. Message us on WhatsApp to start one."}}, {"@type": "Question", "name": "How do you order?", "acceptedAnswer": {"@type": "Answer", "text": "Add a product to your bag, open checkout, and enter your name, phone number and delivery address."}}]}
   </script>
   <script type="application/ld+json">
   {
@@ -114,7 +114,14 @@
     section { scroll-margin-top: 68px; }
 
     /* ---------- Top bar ---------- */
-    .announcement { background: var(--gold); color: var(--black); text-align: center; padding: 5px 8px; font-size: 10px; font-weight: 600; letter-spacing: 1px; }
+    .announcement { background: var(--gold); color: var(--black); padding: 8px 0; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; overflow: hidden; white-space: nowrap; }
+    .announce-track { display: flex; width: max-content; animation: announce-scroll 32s linear infinite; }
+    .announce-group { display: flex; flex-shrink: 0; }
+    .announce-group span { padding: 0 26px; position: relative; }
+    .announce-group span::after { content: "\2726"; position: absolute; right: -6px; opacity: .7; }
+    @keyframes announce-scroll { to { transform: translateX(-50%); } }
+    @media (hover: hover) { .announcement:hover .announce-track { animation-play-state: paused; } }
+    @media (prefers-reduced-motion: reduce) { .announce-track { animation: none; } .announce-group + .announce-group { display: none; } .announcement { text-align: center; overflow-x: auto; } }
     .footer-links { margin: 14px 0 0; font-size: 12px; } .footer-links a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; opacity: .85; } .footer-links a:hover { color: var(--gold); opacity: 1; }
     .site-header { position: sticky; top: 0; z-index: 40; background: var(--black); border-bottom: 1px solid var(--gold-line); }
     .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 5%; transition: padding .25s; }
@@ -398,7 +405,9 @@
     </clipPath>
   </svg>
 
-  <div class="announcement">ELEGANCE IN EVERY OUTFIT · DISCOVER YOUR STYLE</div>
+  <div class="announcement" role="region" aria-label="Offers">
+    <div class="announce-track"><div class="announce-group"><span>YEAR END SALE</span><span>DELIVERY ONLY RS. 99</span><span>DELIVERY IN 5 TO 6 DAYS</span><span>CASH ON DELIVERY</span><span>YEAR END SALE</span><span>DELIVERY ONLY RS. 99</span><span>DELIVERY IN 5 TO 6 DAYS</span><span>CASH ON DELIVERY</span></div><div class="announce-group" aria-hidden="true"><span>YEAR END SALE</span><span>DELIVERY ONLY RS. 99</span><span>DELIVERY IN 5 TO 6 DAYS</span><span>CASH ON DELIVERY</span><span>YEAR END SALE</span><span>DELIVERY ONLY RS. 99</span><span>DELIVERY IN 5 TO 6 DAYS</span><span>CASH ON DELIVERY</span></div></div>
+  </div>
 
   <header class="site-header" id="siteHeader">
     <div class="header-row">
@@ -599,7 +608,7 @@
       <details class="faq-box">
         <summary><span class="faq-mark" aria-hidden="true">?</span><span><b>Questions before ordering</b><small>Delivery, payment, returns and prices</small></span></summary>
         <div class="faq-list">
-          <details><summary><h3>How much is delivery?</h3></summary><p>Delivery costs Rs. 250. Cash on Delivery orders also pay a Rs. 100 COD tax (government fee).</p></details>
+          <details><summary><h3>How much is delivery?</h3></summary><p>Delivery costs Rs. 99 anywhere in Pakistan, for Cash on Delivery and Easypaisa.</p></details>
           <details><summary><h3>How can you pay?</h3></summary><p>You can pay by Cash on Delivery or by Easypaisa.</p></details>
           <details><summary><h3>Where do you deliver?</h3></summary><p>Faryal Exclusive offers nationwide delivery in Pakistan.</p></details>
           <details><summary><h3>Can you return or exchange an order?</h3></summary><p>Yes, there is a 7-day return and exchange option. Message us on WhatsApp to start one.</p></details>
