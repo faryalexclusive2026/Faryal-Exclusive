@@ -161,7 +161,6 @@ input[type=file]{display:none}
               <option value="Maxis">Maxis</option>
               <option value="Sarees">Sarees</option>
               <option value="Two Piece">Two Piece</option>
-              <option value="Three Piece">Three Piece</option>
               <option value="Ready To Wear">Ready To Wear</option>
             </select>
           </div>
@@ -379,6 +378,17 @@ alter table public.products add column if not exists offer_label text;</pre>
       <p class="note">Tip: for a store-wide sale, clear the filters, press “Select all shown”, choose “Apply offer”, and set the %.</p>
     </aside>
   </div>
+
+  <section class="panel" id="imgOptPanel" style="margin-top:18px;">
+    <h2>Make old photos small (JPG to WebP)</h2>
+    <p class="note">Converts the old JPG/PNG photos of your products to WebP, 150 KB or less, so the website loads faster. The old files are NOT deleted. Use a computer, keep this page open until it finishes, and do not use the other tabs while it runs.</p>
+    <div class="field">
+      <label for="imgOptLimit">How many products this time? (0 = all of them)</label>
+      <input id="imgOptLimit" type="number" min="0" value="3" style="max-width:140px;">
+    </div>
+    <button type="button" class="btn primary" id="imgOptRun">Make old photos small</button>
+    <div class="status" id="imgOptStatus">Start with 3 products to check the result on the website, then run it with 0 for all.</div>
+  </section>
 </main>
 
 <script>
@@ -1875,6 +1885,67 @@ async function deleteOrder(id) {
     loadOrders();
   }
 }
+</script>
+<script>
+/* ===== Old photos: JPG/PNG -> WebP (<=150 KB), one product at a time. Old files are kept. ===== */
+(function () {
+  const isOld = v => /\.(jpe?g|png)(\?.*)?$/i.test(String(v || ''));
+  $('imgOptRun').addEventListener('click', async function () {
+    const st = $('imgOptStatus');
+    const btn = this;
+    const limit = Math.max(0, parseInt($('imgOptLimit').value, 10) || 0);
+    let todo = (products || []).filter(p => Array.isArray(p.images) && p.images.some(isOld));
+    if (!todo.length) { st.textContent = 'No old JPG/PNG photos left. Everything is already WebP.'; return; }
+    if (limit) todo = todo.slice(0, limit);
+    if (!confirm(todo.length + ' product(s) will be processed. The old photos stay in storage. Continue?')) return;
+
+    btn.disabled = true;
+    let doneP = 0, convertedImgs = 0, savedKB = 0;
+    const failed = [];
+    const queue = todo.slice();
+
+    async function work(p) {
+      const newImages = p.images.slice();
+      let changed = false;
+      for (let i = 0; i < newImages.length; i++) {
+        if (!isOld(newImages[i])) continue;
+        const url = getValidItemImageUrl(newImages[i]);
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('photo ' + (i + 1) + ' could not be downloaded');
+        const origBlob = await res.blob();
+        const small = await shrinkImageSizeOnly(new File([origBlob], 'photo.jpg', { type: origBlob.type || 'image/jpeg' }), 150);
+        if (!small || small.type !== 'image/webp' || small.size >= origBlob.size) continue;
+        const path = 'products/' + p.id + '/opt-' + Date.now() + '-' + i + '.webp';
+        const up = await supabaseClient.storage.from('Product').upload(path, small, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
+        if (up.error) throw up.error;
+        newImages[i] = up.data.path;
+        savedKB += Math.round((origBlob.size - small.size) / 1024);
+        convertedImgs++;
+        changed = true;
+      }
+      if (changed) {
+        const { error } = await supabaseClient.from('products').update({ images: newImages }).eq('id', p.id);
+        if (error) throw error;
+        p.images = newImages;
+      }
+    }
+
+    async function worker() {
+      while (queue.length) {
+        const p = queue.shift();
+        try { await work(p); } catch (e) { failed.push((p.name || p.id) + ': ' + (e.message || e)); }
+        doneP++;
+        st.textContent = 'Working... ' + doneP + ' / ' + todo.length + ' products, ' + convertedImgs + ' photos made small (' + Math.round(savedKB / 1024) + ' MB saved)';
+      }
+    }
+    await Promise.all([worker(), worker()]);
+
+    ['faryal_admin_products_cache', 'faryal_admin_products_cache_v2', 'faryal_supabase_products_v9', 'faryal_supabase_products_v10'].forEach(k => sessionStorage.removeItem(k));
+    btn.disabled = false;
+    st.textContent = 'Finished: ' + (doneP - failed.length) + ' / ' + todo.length + ' products done, ' + convertedImgs + ' photos converted, about ' + Math.round(savedKB / 1024) + ' MB saved.' +
+      (failed.length ? '\n' + failed.length + ' failed (run it again to retry):\n' + failed.slice(0, 5).join('\n') : '');
+  });
+})();
 </script>
 </body>
 </html>
