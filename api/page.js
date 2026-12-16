@@ -80,7 +80,7 @@ async function read(query) {
 }
 
 const FAQ = [
-  ["How much is delivery?", "Delivery costs Rs. 99 anywhere in Pakistan, for Cash on Delivery and Easypaisa."],
+  ["How much is delivery?", "Delivery costs Rs. 99 anywhere in Pakistan with Cash on Delivery, and is free when you pay online with Easypaisa."],
   ["How can you pay?", "You can pay by Cash on Delivery or by Easypaisa."],
   ["Where do you deliver?", "Faryal Exclusive offers nationwide delivery in Pakistan."],
   ["Can you return or exchange an order?", "Yes, there is a 7-day return and exchange option. Message us on WhatsApp to start one."],
@@ -231,7 +231,7 @@ function collectionPage(c, products) {
     ],
     body: `
 <h1>${esc(c.title)}</h1>
-<p>${esc(c.intro)} ${range} Delivery is Rs. 99 anywhere in Pakistan. Pay by Cash on Delivery or Easypaisa.</p>
+<p>${esc(c.intro)} ${range} Delivery is Rs. 99 anywhere in Pakistan, and free with online payment (Easypaisa). You can also pay by Cash on Delivery.</p>
 ${grid(list)}
 ${faqHtml()}`
   });
@@ -284,7 +284,7 @@ function productPage(p, reviews) {
 
 <div class="photos">${list.map((src, i) => `<img src="${esc(src)}" alt="${esc(name)}, photo ${i + 1}"${i ? ' loading="lazy"' : ""}>`).join("")}</div>
 <h2>Price and availability</h2>
-<p>It costs ${money(price)} plus Rs. 99 delivery. Stock status: ${esc(stock)}.</p>
+<p>It costs ${money(price)} plus Rs. 99 delivery (free with online payment). Stock status: ${esc(stock)}.</p>
 <a class="btn" href="/product.html?id=${esc(p.id)}">Choose options and order</a><a class="btn" href="${WHATSAPP}">Ask on WhatsApp</a>
 ${description ? `<h2>Product details</h2><p class="text">${esc(description)}</p>` : ""}
 ${section ? `<p><a href="/collection/${section.slug}">See more: ${esc(section.name)}</a></p>` : ""}
