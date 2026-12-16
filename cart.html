@@ -153,7 +153,7 @@ gtag('js', new Date());
         <div class="card"><div id="cartItems"></div></div>
         <div class="card side" id="bagSummary">
           <div class="total" id="cartTotal">Total: Rs. <span>0</span></div>
-          <p class="note">Delivery Rs. 99 anywhere in Pakistan.</p>
+          <p class="note">Delivery Rs. 99 anywhere in Pakistan. Free delivery with online payment (Easypaisa).</p>
           <button class="btn wide" type="button" id="checkoutBtn" onclick="openCheckout()">Continue to Checkout</button>
           <p class="note" id="cartMessage"></p>
         </div>
@@ -212,7 +212,7 @@ gtag('js', new Date());
             <h3>Order Summary</h3>
             <div id="checkoutItems"></div>
             <div class="row"><span>Products Total</span><strong id="checkoutSubtotal">Rs. 0</strong></div>
-            <div class="row"><span>Delivery Charges</span><strong>Rs. 99</strong></div>
+            <div class="row"><span>Delivery Charges</span><strong id="checkoutDelivery">Rs. 99</strong></div>
             <div class="row grand"><span>Total Payable</span><strong id="checkoutTotal">Rs. 99</strong></div>
 
             <h3>Payment Method</h3>
@@ -374,8 +374,15 @@ gtag('js', new Date());
       }
     }
 
+    function deliveryFee() {
+      const picked = document.querySelector('input[name="paymentMethod"]:checked');
+      return picked && picked.value === "Easypaisa" ? 0 : 99;
+    }
+
     function updateCheckoutTotals() {
-      document.getElementById("checkoutTotal").textContent = money(productsTotal() + 99);
+      const fee = deliveryFee();
+      document.getElementById("checkoutDelivery").textContent = fee ? money(fee) : "FREE";
+      document.getElementById("checkoutTotal").textContent = money(productsTotal() + fee);
     }
 
     document.querySelectorAll('input[name="paymentMethod"]').forEach(input => {
@@ -429,7 +436,7 @@ gtag('js', new Date());
       const address = document.getElementById("customerAddress").value.trim();
 
       const subtotal = cart.reduce((sum, p) => sum + Number(p.price || 0), 0);
-      const deliveryCharges = 99;
+      const deliveryCharges = deliveryFee();
       
       const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
       const grandTotal = subtotal + deliveryCharges;
