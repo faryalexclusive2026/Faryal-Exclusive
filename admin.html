@@ -746,7 +746,7 @@ $('video').addEventListener('change', async function () {
       $('videoName').textContent = 'Making the video small... ' + pct + '% (' + label + '). Keep this page open.';
     });
     video = small;
-    $('videoName').textContent = 'Video ready: ' + small.name + ' (' + Math.round(small.size / 1024) + ' KB, was ' + (f.size / 1048576).toFixed(1) + ' MB)';
+    $('videoName').textContent = 'Video ready: ' + small.name + ' (' + Math.round(small.size / 1024) + ' KB, was ' + (f.size / 1048576).toFixed(1) + ' MB). Now press Save: it is only uploaded when you save the product.' + (/webm/i.test(small.type) ? ' Note: this browser made a WebM video; some iPhones cannot play it. Chrome on a computer usually makes MP4.' : '');
   } catch (err) {
     video = null;
     this.value = '';
@@ -1716,12 +1716,16 @@ $('form').onsubmit = async (e) => {
       const safeName = video.name.replace(/[^\w.-]/g, '_');
       const path = 'products/' + targetId + '/video-' + Date.now() + '-' + safeName;
 
+      status.textContent = 'Uploading video (' + Math.round(video.size / 1024) + ' KB)...';
       const { data, error } = await supabaseClient
         .storage
         .from(bucketName)
-        .upload(path, video, { upsert: false });
+        .upload(path, video, { contentType: video.type || 'video/mp4', upsert: false });
 
-      if (error) throw error;
+      if (error) {
+        const e2 = new Error('The product was saved, but the VIDEO did not upload: ' + (error.message || error) + ' (video type ' + (video.type || 'unknown') + ', ' + Math.round(video.size / 1024) + ' KB). Open the product with Edit and add the video again.');
+        throw e2;
+      }
       videoPath = data.path;
     }
 
