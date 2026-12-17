@@ -160,7 +160,9 @@ input[type=file]{display:none}
               <option value="">Select Clothing Type</option>
               <option value="Maxis">Maxis</option>
               <option value="Sarees">Sarees</option>
+              <option value="Three Piece">Three Piece</option>
               <option value="Two Piece">Two Piece</option>
+              <option value="Unstitched">Unstitched</option>
               <option value="Ready To Wear">Ready To Wear</option>
             </select>
           </div>
@@ -284,7 +286,9 @@ input[type=file]{display:none}
           <option value="">All clothing types</option>
           <option value="Maxis">Maxis</option>
           <option value="Sarees">Sarees</option>
+          <option value="Three Piece">Three Piece</option>
           <option value="Two Piece">Two Piece</option>
+          <option value="Unstitched">Unstitched</option>
           <option value="Ready To Wear">Ready To Wear</option>
         </select>
         <select id="listCollection" style="flex:1 1 45%;">
@@ -348,7 +352,7 @@ alter table public.products add column if not exists offer_label text;</pre>
       <div class="bulk-filters">
         <input id="bulkSearch" type="search" placeholder="Search name...">
         <select id="bulkCategory"><option value="">All categories</option><option value="Women Clothing">Women Clothing</option><option value="Men Clothing">Men Clothing</option><option value="Footwear">Footwear</option></select>
-        <select id="bulkType"><option value="">All clothing types</option><option value="Maxis">Maxis</option><option value="Sarees">Sarees</option><option value="Two Piece">Two Piece</option><option value="Ready To Wear">Ready To Wear</option></select>
+        <select id="bulkType"><option value="">All clothing types</option><option value="Maxis">Maxis</option><option value="Sarees">Sarees</option><option value="Three Piece">Three Piece</option><option value="Two Piece">Two Piece</option><option value="Unstitched">Unstitched</option><option value="Ready To Wear">Ready To Wear</option></select>
         <select id="bulkCollection"><option value="">All collections</option><option value="Summer Collection">Summer Collection</option><option value="Winter Collection">Winter Collection</option><option value="Festive Collection">Festive Collection</option><option value="Heels">Footwear: Heels</option><option value="Block Heels">Footwear: Block Heels</option><option value="Shoes">Footwear: Shoes</option><option value="Flats">Footwear: Flats</option><option value="Men Shoes">Footwear: Men Shoes</option></select>
         <select id="bulkStockFilter"><option value="">Any availability</option><option value="Available">Available</option><option value="Limited Stock">Limited Stock</option><option value="Out of Stock">Out of Stock</option></select>
         <select id="bulkOfferFilter"><option value="">Offer: any</option><option value="on">On offer</option><option value="off">No offer</option></select>
@@ -389,6 +393,13 @@ alter table public.products add column if not exists offer_label text;</pre>
     <button type="button" class="btn primary" id="imgOptRun">Make old photos small</button>
     <div class="status" id="imgOptStatus">Start with 3 products to check the result on the website, then run it with 0 for all.</div>
   </section>
+
+  <section class="panel" id="imgCleanPanel" style="margin-top:18px;">
+    <h2>Delete old unused photos</h2>
+    <p class="note">Finds old JPG/PNG photos that no product uses any more (after the small WebP copies were made, or from deleted products) and deletes them to free storage. Photos that a product still shows are never touched, and photos uploaded in the last 2 hours are skipped. Deleted files cannot be brought back.</p>
+    <button type="button" class="btn secondary" id="imgCleanRun">Check and delete unused old photos</button>
+    <div class="status" id="imgCleanStatus">You will see the count and size first, and nothing is deleted until you confirm.</div>
+  </section>
 </main>
 
 <script>
@@ -398,13 +409,13 @@ let video = null;
 let editingProductId = null;
 
 /* ================= Store structure (same as the website) =================
-   Women Clothing -> Collection (Summer/Winter/Festive) + Clothing Type (Maxis/Sarees/Two Piece/Ready To Wear)
+   Women Clothing -> Collection (Summer/Winter/Festive) + Clothing Type (Maxis/Sarees/Three Piece/Two Piece/Unstitched/Ready To Wear)
    Men Clothing   -> Collection optional
    Footwear       -> Collection field holds footwear type (Heels, Block Heels, Shoes, Flats, Men Shoes)
 =========================================================================== */
 const SEASON_COLLECTIONS = ['Summer Collection', 'Winter Collection', 'Festive Collection'];
 const FOOTWEAR_TYPES = ['Heels', 'Block Heels', 'Shoes', 'Flats', 'Men Shoes'];
-const CLOTHING_TYPES = ['Maxis', 'Sarees', 'Two Piece', 'Ready To Wear'];
+const CLOTHING_TYPES = ['Maxis', 'Sarees', 'Three Piece', 'Two Piece', 'Unstitched', 'Ready To Wear'];
 
 const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
@@ -421,6 +432,12 @@ const KEYWORD_GROUPS = [
   ]},
   { title: 'Sarees', cats: ['Women Clothing'], types: ['Sarees'], words: [
     'sarees Pakistan', 'party wear saree', 'wedding saree', 'chiffon saree', 'organza saree', 'silk saree', 'designer saree'
+  ]},
+  { title: 'Three Piece', cats: ['Women Clothing'], types: ['Three Piece'], words: [
+    '3 piece suits for ladies', 'three piece suit', 'embroidered 3 piece', 'party wear 3 piece', 'wedding 3 piece suit'
+  ]},
+  { title: 'Unstitched', cats: ['Women Clothing'], types: ['Unstitched'], words: [
+    'unstitched suits', 'unstitched fabric', 'unstitched ladies suits', 'unstitched embroidered suit'
   ]},
   { title: 'Two Piece', cats: ['Women Clothing'], types: ['Two Piece'], words: [
     'two piece suits', 'two piece shalwar kameez', 'embroidered two piece', 'casual two piece'
@@ -635,14 +652,107 @@ $('photos').addEventListener('change', async function () {
   this.value = '';
 });
 
-$('video').addEventListener('change', function () {
-  video = this.files && this.files.length
-    ? this.files[0]
-    : null;
+let videoBusy = false;
 
-  $('videoName').textContent = video
-    ? 'Selected video: ' + video.name
-    : 'No video selected.';
+// Make a product video 1.5 MB or smaller (540p for short clips, 480p for longer ones, re-recorded in the browser, takes about as long as the video itself)
+async function shrinkVideo(file, maxBytes, onProgress) {
+  const MAX_SECONDS = 45;
+  const makeEl = () => new Promise((resolve, reject) => {
+    const el = document.createElement('video');
+    el.playsInline = true;
+    el.preload = 'auto';
+    el.onloadedmetadata = () => resolve(el);
+    el.onerror = () => reject(new Error('this video could not be read'));
+    el.src = URL.createObjectURL(file);
+  });
+
+  const probe = await makeEl();
+  let duration = probe.duration;
+  if (!isFinite(duration)) {
+    // some recorded videos do not store their length: jump to the end to find it
+    await new Promise(res => { probe.ontimeupdate = () => { probe.ontimeupdate = null; res(); }; probe.currentTime = 1e9; });
+    duration = probe.duration;
+  }
+  const srcW = probe.videoWidth, srcH = probe.videoHeight;
+  URL.revokeObjectURL(probe.src);
+  if (!isFinite(duration) || duration <= 0 || !srcW || !srcH) throw new Error('this video could not be read');
+  if (duration > MAX_SECONDS) throw new Error('the video is ' + Math.round(duration) + ' seconds long, please cut it to 30 seconds or less');
+  if (file.size <= maxBytes && /mp4/i.test(file.type)) return file;
+
+  const mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  const mime = window.MediaRecorder ? mimes.find(m => MediaRecorder.isTypeSupported(m)) : null;
+  if (!mime) throw new Error('this browser cannot shrink videos, please use Google Chrome');
+
+  const scale = Math.min(1, (duration <= 20 ? 540 : 480) / Math.min(srcW, srcH));
+  const W = Math.max(2, Math.round(srcW * scale / 2) * 2);
+  const H = Math.max(2, Math.round(srcH * scale / 2) * 2);
+  const AUDIO_BPS = 40000;
+
+  async function encodeOnce(videoBps, label) {
+    const el = await makeEl();
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') { try { await ac.resume(); } catch (e) {} }
+    const dest = ac.createMediaStreamDestination();
+    ac.createMediaElementSource(el).connect(dest);
+    const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: videoBps, audioBitsPerSecond: AUDIO_BPS });
+    const chunks = [];
+    rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+    const stopped = new Promise(r => { rec.onstop = r; });
+    let running = true;
+    const draw = () => {
+      if (!running) return;
+      ctx.drawImage(el, 0, 0, W, H);
+      onProgress && onProgress(Math.min(99, Math.round(el.currentTime / duration * 100)), label);
+      requestAnimationFrame(draw);
+    };
+    const ended = new Promise(r => { el.onended = r; });
+    try { await el.play(); } catch (e) { el.muted = true; await el.play(); }
+    rec.start(1000);
+    draw();
+    await ended;
+    running = false;
+    rec.stop();
+    await stopped;
+    try { ac.close(); } catch (e) {}
+    URL.revokeObjectURL(el.src);
+    return new Blob(chunks, { type: mime.split(';')[0] });
+  }
+
+  let videoBps = Math.min(2500000, Math.max(60000, Math.floor(maxBytes * 0.84 * 8 / duration) - AUDIO_BPS));
+  let best = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const blob = await encodeOnce(videoBps, 'try ' + attempt + ' of 3');
+    if (!best || blob.size < best.size) best = blob;
+    if (blob.size <= maxBytes) break;
+    videoBps = Math.max(40000, Math.floor(videoBps * 0.75));
+  }
+  if (!best || best.size > maxBytes) throw new Error('could not get it under 1.5 MB (' + Math.round((best ? best.size : 0) / 1024) + ' KB), please use a shorter video');
+  const ext = /mp4/i.test(best.type) ? '.mp4' : '.webm';
+  return new File([best], (file.name || 'video').replace(/\.[^/.]+$/, '') + '-small' + ext, { type: best.type });
+}
+
+$('video').addEventListener('change', async function () {
+  const f = this.files && this.files.length ? this.files[0] : null;
+  video = null;
+  if (!f) { $('videoName').textContent = 'No video selected.'; return; }
+  videoBusy = true;
+  $('videoName').textContent = 'Making the video small (1.5 MB or less)... please wait, it takes about as long as the video itself.';
+  try {
+    const small = await shrinkVideo(f, 1500000, (pct, label) => {
+      $('videoName').textContent = 'Making the video small... ' + pct + '% (' + label + '). Keep this page open.';
+    });
+    video = small;
+    $('videoName').textContent = 'Video ready: ' + small.name + ' (' + Math.round(small.size / 1024) + ' KB, was ' + (f.size / 1048576).toFixed(1) + ' MB)';
+  } catch (err) {
+    video = null;
+    this.value = '';
+    $('videoName').textContent = 'Video not added: ' + (err.message || err);
+  }
+  videoBusy = false;
 });
 
 const SUPABASE_URL = "https://iuturwbelrhwtdijuesg.supabase.co";
@@ -1114,6 +1224,10 @@ const BULK_ACTIONS = [
   ['price_sub', 'Subtract Rs. from price'],
   ['collection', 'Move to collection / footwear type'],
   ['type', 'Change clothing type (Women only)'],
+  ['desc_append', 'Description: add text at the END'],
+  ['desc_prepend', 'Description: add text at the START'],
+  ['desc_find', 'Description: find and replace a word or line'],
+  ['desc_replace', 'Description: replace the whole description'],
   ['pin', 'Pin to top'],
   ['unpin', 'Unpin'],
   ['list', 'List on website (show)'],
@@ -1199,6 +1313,13 @@ function renderBulkParams() {
   } else if (act === 'type') {
     html = '<div class="field"><label>Clothing type</label><select id="bulkVal">' + opts(CLOTHING_TYPES) + '</select></div>' +
            '<div class="note">Only Women Clothing products are changed.</div>';
+  } else if (act === 'desc_append' || act === 'desc_prepend' || act === 'desc_replace') {
+    html = '<div class="field"><label>Text</label><textarea id="bulkText" rows="5" placeholder="Type the text for the description"></textarea></div>' +
+           '<div class="note">' + (act === 'desc_replace' ? 'This REPLACES the whole old description of every selected product.' : 'Added on a new line. Products that already contain this exact text are skipped, so running it twice does no harm.') + '</div>';
+  } else if (act === 'desc_find') {
+    html = '<div class="field"><label>Find (exact text)</label><input id="bulkFind" placeholder="Word or line to find"></div>' +
+           '<div class="field"><label>Replace with (leave empty to remove it)</label><input id="bulkText" placeholder="New text"></div>' +
+           '<div class="note">Only products whose description contains the found text are changed.</div>';
   } else if (act === 'pin') {
     html = '<div class="field"><label>Pin priority (1 = shown first)</label><input id="bulkNum" type="number" min="1" max="100" value="1"></div>';
   } else if (act === 'delete') {
@@ -1226,6 +1347,18 @@ function buildBulkUpdate(act, p) {
       return (isFoot === wantsFoot) ? { collection: val } : null;
     }
     case 'type': return same(p.category, 'Women Clothing') ? { subcategory: val } : null;
+    case 'desc_append': case 'desc_prepend': case 'desc_replace': case 'desc_find': {
+      const cur = String(p.description || '');
+      const txt = (($('bulkText') || {}).value || '').replace(/\r\n/g, '\n').trim();
+      if (act === 'desc_replace') return cur.trim() === txt ? null : { description: txt };
+      if (act === 'desc_find') {
+        const find = ($('bulkFind') || {}).value || '';
+        if (!find || !cur.includes(find)) return null;
+        return { description: cur.split(find).join(($('bulkText') || {}).value || '').trim() };
+      }
+      if (!txt || cur.includes(txt)) return null;
+      return { description: act === 'desc_append' ? (cur.trimEnd() ? cur.trimEnd() + '\n' + txt : txt) : (cur.trimStart() ? txt + '\n' + cur.trimStart() : txt) };
+    }
     case 'pin': return { is_pinned: true, pin_order: Math.round(num) || 1 };
     case 'unpin': return { is_pinned: false, pin_order: 99 };
     case 'list': return { is_listed: true };
@@ -1245,6 +1378,12 @@ async function applyBulk() {
   const num = Number(($('bulkNum') || {}).value);
   if (needsNum.includes(act) && (!Number.isFinite(num) || num <= 0 && act !== 'price_set' || num < 0)) {
     st.textContent = 'Please enter a valid number.'; return;
+  }
+  if (['desc_append', 'desc_prepend', 'desc_replace'].includes(act) && !(($('bulkText') || {}).value || '').trim()) {
+    st.textContent = 'Please type the text first.'; return;
+  }
+  if (act === 'desc_find' && !(($('bulkFind') || {}).value || '')) {
+    st.textContent = 'Please type the text to find.'; return;
   }
   if (act === 'offer_set' && num > 90) { st.textContent = 'Discount can be at most 90%.'; return; }
   if (act === 'price_dec_pct' && num > 100) { st.textContent = 'Percent cannot be more than 100.'; return; }
@@ -1489,6 +1628,7 @@ renderKeywordGroups();
 
 $('form').onsubmit = async (e) => {
   e.preventDefault();
+  if (videoBusy) { alert('The video is still being made small. Please wait until it says "Video ready", then save.'); return; }
   const status = $('status');
   status.textContent = editingProductId ? 'Updating product...' : 'Saving product...';
 
@@ -1944,6 +2084,71 @@ async function deleteOrder(id) {
     btn.disabled = false;
     st.textContent = 'Finished: ' + (doneP - failed.length) + ' / ' + todo.length + ' products done, ' + convertedImgs + ' photos converted, about ' + Math.round(savedKB / 1024) + ' MB saved.' +
       (failed.length ? '\n' + failed.length + ' failed (run it again to retry):\n' + failed.slice(0, 5).join('\n') : '');
+  });
+})();
+</script>
+<script>
+/* ===== Delete old JPG/PNG photos that no product uses (storage cleanup) ===== */
+(function () {
+  $('imgCleanRun').addEventListener('click', async function () {
+    const st = $('imgCleanStatus'), btn = this;
+    btn.disabled = true;
+    try {
+      st.textContent = 'Reading products...';
+      const { data: prods, error: pe } = await supabaseClient.from('products').select('id,images,video');
+      if (pe) throw pe;
+      if (!prods || prods.length < 5) throw new Error('Could not read the product list, nothing deleted.');
+      const used = new Set();
+      prods.forEach(p => {
+        (Array.isArray(p.images) ? p.images : []).forEach(v => used.add(extractStoragePath(v)));
+        if (p.video) used.add(extractStoragePath(p.video));
+      });
+
+      const bucket = supabaseClient.storage.from('Product');
+      async function listAll(prefix) {
+        let all = [], offset = 0;
+        for (;;) {
+          const { data, error } = await bucket.list(prefix, { limit: 1000, offset });
+          if (error) throw error;
+          all = all.concat(data || []);
+          if (!data || data.length < 1000) break;
+          offset += 1000;
+        }
+        return all;
+      }
+      const folders = (await listAll('products')).filter(f => !f.id);
+      const stale = [], cutoff = Date.now() - 2 * 3600 * 1000;
+      let kept = 0, i = 0;
+      for (const f of folders) {
+        i++;
+        st.textContent = 'Checking photos... ' + i + ' / ' + folders.length + ' folders';
+        const files = await listAll('products/' + f.name);
+        for (const file of files) {
+          if (!file.id) continue;
+          const path = 'products/' + f.name + '/' + file.name;
+          if (!/\.(jpe?g|png)$/i.test(file.name)) continue;
+          if (used.has(path)) { kept++; continue; }
+          if (file.created_at && new Date(file.created_at).getTime() > cutoff) continue;
+          stale.push({ path, size: (file.metadata && file.metadata.size) || 0 });
+        }
+      }
+      const mb = stale.reduce((a, x) => a + x.size, 0) / 1048576;
+      if (!stale.length) { st.textContent = 'Nothing to delete. No unused old photos found.'; btn.disabled = false; return; }
+      if (!confirm(stale.length + ' unused old photos (about ' + Math.round(mb) + ' MB) will be DELETED for good.\n' + kept + ' old-format photos that products still show are kept.\nContinue?')) {
+        st.textContent = 'Cancelled. Nothing deleted.'; btn.disabled = false; return;
+      }
+      let done = 0; const failed = [];
+      for (let k = 0; k < stale.length; k += 50) {
+        const batch = stale.slice(k, k + 50).map(x => x.path);
+        const { error } = await bucket.remove(batch);
+        if (error) failed.push(error.message); else done += batch.length;
+        st.textContent = 'Deleting... ' + done + ' / ' + stale.length;
+      }
+      st.textContent = 'Finished: ' + done + ' unused photos deleted (about ' + Math.round(mb) + ' MB freed).' + (failed.length ? '\n' + failed.length + ' batch(es) failed: ' + failed[0] : '');
+    } catch (e) {
+      st.textContent = 'Stopped, nothing more was deleted: ' + (e.message || e);
+    }
+    btn.disabled = false;
   });
 })();
 </script>
