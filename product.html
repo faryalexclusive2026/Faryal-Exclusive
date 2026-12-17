@@ -235,7 +235,10 @@ content="Shop Pakistani designer suits, luxury fashion and accessories online at
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
-  </style>
+      .vid { margin: 4px 0 2px; }
+    .vid-btn { width: 100%; padding: 13px 16px; border-radius: 30px; border: 1px solid var(--gold); background: transparent; color: inherit; font: 600 12px Montserrat, Arial, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer; }
+    .vid-player { width: 100%; max-height: 70vh; border-radius: 14px; background: #000; display: block; }
+</style>
   <!-- Meta Pixel Code -->
   <script>
   if (!window.IS_PREVIEW) {
@@ -934,6 +937,21 @@ function updateProductSEO(prod, images = []) {
   schemaTag.textContent = JSON.stringify(productSchema);
 }
 
+
+/* Product video: nothing is downloaded until the customer presses the button */
+function playProductVideo(btn) {
+  let path = String(btn.dataset.video || '').trim().replace(/^\/+/, '');
+  if (!/^https?:/i.test(path)) {
+    if (path.toLowerCase().startsWith('product/')) path = path.substring(8);
+    path = SUPABASE_URL + "/storage/v1/object/public/Product/" + encodeURI(path);
+  }
+  const v = document.createElement('video');
+  v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto'; v.src = path;
+  v.className = 'vid-player';
+  btn.replaceWith(v);
+  v.play().catch(() => {});
+}
+
 /* ---------- Show the product ---------- */
 function renderProduct(prod) {
   const images = galleryImages.length ? galleryImages : ['logo.png'];
@@ -990,11 +1008,11 @@ function renderProduct(prod) {
           ${stock && stock.toLowerCase() !== 'available' ? `<span class="stock">${safeText(stock)}</span>` : ''}
         </div>
       </div>
+      ${prod.video ? `<div class="vid"><button type="button" class="vid-btn" data-video="${safeText(String(prod.video).trim())}" onclick="playProductVideo(this)">&#9654; Watch product video</button></div>` : ''}
       ${colorHtml}
       ${sizeHtml}
       <div class="actions">
         <button type="button" class="btn add-to-cart-btn" id="mainAdd" onclick="addToCart()" ${outOfStock ? 'disabled' : ''}>${outOfStock ? 'Out of Stock' : 'Add to Bag'}</button>
-        <a class="btn outline" href="https://wa.me/message/FCLR2FNZDITIG1" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Ask on WhatsApp</a>
       </div>
       <div class="benefits"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/>
