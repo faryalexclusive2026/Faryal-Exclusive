@@ -235,7 +235,14 @@ content="Shop Pakistani designer suits, luxury fashion and accessories online at
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
-      .vid { margin: 4px 0 2px; }
+      .slides .vslide { flex: 0 0 100%; height: 100%; padding: 0; border: 0; background: #000; scroll-snap-align: start; cursor: pointer; position: relative; display: block; }
+    .slides .vslide img { object-fit: cover; opacity: .82; }
+    .slides .vslide video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+    .vplay { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 72px; height: 72px; border-radius: 50%; background: rgba(5,5,4,.78); border: 2px solid var(--gold); color: var(--gold); font-size: 28px; display: flex; align-items: center; justify-content: center; padding-left: 5px; }
+    .vlabel { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; background: rgba(5,5,4,.78); color: #fff; font: 600 11px Montserrat, Arial, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; padding: 7px 14px; border-radius: 20px; white-space: nowrap; }
+    .thumbs .vthumb { position: relative; }
+    .thumbs .vthumb img { opacity: .75; }
+    .thumbs .vthumb span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; text-shadow: 0 1px 6px #000; }
     .vid-btn { width: 100%; padding: 13px 16px; border-radius: 30px; border: 1px solid var(--gold); background: transparent; color: inherit; font: 600 12px Montserrat, Arial, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer; }
     .vid-player { width: 100%; max-height: 70vh; border-radius: 14px; background: #000; display: block; }
 </style>
@@ -938,17 +945,20 @@ function updateProductSEO(prod, images = []) {
 }
 
 
-/* Product video: nothing is downloaded until the customer presses the button */
+/* Product video sits in the gallery as the last slide: nothing is downloaded until the customer presses it */
 function playProductVideo(btn) {
   let path = String(btn.dataset.video || '').trim().replace(/^\/+/, '');
   if (!/^https?:/i.test(path)) {
     if (path.toLowerCase().startsWith('product/')) path = path.substring(8);
     path = SUPABASE_URL + "/storage/v1/object/public/Product/" + encodeURI(path);
   }
+  const holder = document.createElement('div');
+  holder.className = 'vslide';
+  holder.style.cursor = 'default';
   const v = document.createElement('video');
   v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto'; v.src = path;
-  v.className = 'vid-player';
-  btn.replaceWith(v);
+  holder.appendChild(v);
+  btn.replaceWith(holder);
   v.play().catch(() => {});
 }
 
@@ -970,8 +980,15 @@ function renderProduct(prod) {
       <img src="${safeText(url)}" alt="${safeText(name)}, photo ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">
     </button>`).join('');
 
-  const thumbs = images.length > 1 ? `<div class="thumbs">${images.map((url, i) => `
-    <button type="button" class="${i ? '' : 'on'}" data-index="${i}" aria-label="Photo ${i + 1}"><img data-src="${safeText(url)}" alt="" decoding="async"></button>`).join('')}</div>` : '';
+  const videoPath = prod.video ? String(prod.video).trim() : '';
+  const total = images.length + (videoPath ? 1 : 0);
+  const videoSlide = videoPath ? `
+    <button type="button" class="vslide" data-video="${safeText(videoPath)}" aria-label="Play product video">
+      <img src="${safeText(images[0])}" alt="" loading="lazy" decoding="async">
+      <span class="vplay">&#9654;</span><span class="vlabel">Product video</span>
+    </button>` : '';
+  const thumbs = total > 1 ? `<div class="thumbs">${images.map((url, i) => `
+    <button type="button" class="${i ? '' : 'on'}" data-index="${i}" aria-label="Photo ${i + 1}"><img data-src="${safeText(url)}" alt="" decoding="async"></button>`).join('')}${videoPath ? `<button type="button" class="vthumb" data-index="${images.length}" aria-label="Product video"><img data-src="${safeText(images[0])}" alt="" decoding="async"><span>&#9654;</span></button>` : ''}</div>` : '';
 
   const colorHtml = colors.length ? `
     <div class="option" id="colorOption">
@@ -987,11 +1004,11 @@ function renderProduct(prod) {
 
   const stage = `
     <div class="stage">
-      <div class="slides" id="slides">${slides}</div>
-      ${images.length > 1 ? `
+      <div class="slides" id="slides">${slides}${videoSlide}</div>
+      ${total > 1 ? `
         <button type="button" class="arrow prev" data-step="-1" aria-label="Previous photo">&#8249;</button>
         <button type="button" class="arrow next" data-step="1" aria-label="Next photo">&#8250;</button>
-        <span class="counter" id="counter">1 / ${images.length}</span>` : ''}
+        <span class="counter" id="counter">1 / ${total}</span>` : ''}
     </div>`;
   const wide = window.matchMedia("(min-width: 861px)").matches;
 
@@ -1008,7 +1025,6 @@ function renderProduct(prod) {
           ${stock && stock.toLowerCase() !== 'available' ? `<span class="stock">${safeText(stock)}</span>` : ''}
         </div>
       </div>
-      ${prod.video ? `<div class="vid"><button type="button" class="vid-btn" data-video="${safeText(String(prod.video).trim())}" onclick="playProductVideo(this)">&#9654; Watch product video</button></div>` : ''}
       ${colorHtml}
       ${sizeHtml}
       <div class="actions">
@@ -1047,7 +1063,7 @@ function renderProduct(prod) {
   // Gallery: swipe, arrows and small photos stay in step
   const track = document.getElementById('slides');
   const goTo = index => {
-    const target = (index + images.length) % images.length;
+    const target = (index + total) % total;
     track.scrollTo({ left: track.clientWidth * target, behavior: reducedMotion ? "auto" : "smooth" });
   };
   const current = () => Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
@@ -1055,12 +1071,13 @@ function renderProduct(prod) {
     const index = current();
     box.querySelectorAll('.thumbs button').forEach((b, i) => b.classList.toggle('on', i === index));
     const counter = document.getElementById('counter');
-    if (counter) counter.textContent = `${index + 1} / ${images.length}`;
+    if (counter) counter.textContent = `${index + 1} / ${total}`;
   }, { passive: true });
 
   box.querySelector('.gallery').addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.classList.contains('vslide')) { playProductVideo(button); return; }
     if (button.dataset.step) goTo(current() + Number(button.dataset.step));
     else if (button.closest('.thumbs')) goTo(Number(button.dataset.index));
     else openImageModal(Number(button.dataset.index));
