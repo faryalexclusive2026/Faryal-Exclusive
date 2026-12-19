@@ -372,6 +372,23 @@ gtag('js', new Date());
           currency: "PKR"
         });
       }
+      // TikTok Pixel: InitiateCheckout
+      if (window.ttq && typeof window.ttq.track === "function") {
+        window.ttq.track("InitiateCheckout", {
+          contents: cart.map(i => ({ content_id: String(i.id), content_type: "product", content_name: i.name || "Product", quantity: 1, price: Number(i.price || 0) })),
+          content_type: "product",
+          value: productsTotal(),
+          currency: "PKR"
+        });
+      }
+      // Google Analytics: begin_checkout
+      if (typeof gtag === "function") {
+        gtag("event", "begin_checkout", {
+          currency: "PKR",
+          value: productsTotal(),
+          items: cart.map(i => ({ item_id: String(i.id), item_name: i.name || "Product", item_variant: [i.selectedColor, i.selectedSize].filter(Boolean).join(" / "), price: Number(i.price || 0), quantity: 1 }))
+        });
+      }
     }
 
     function deliveryFee() {
@@ -478,6 +495,16 @@ gtag('js', new Date());
           value: grandTotal,
           currency: "PKR"
         }, { eventID: orderRef });
+      }
+
+      // TikTok Pixel: CompletePayment (the order was placed; same moment as Meta Purchase)
+      if (window.ttq && typeof window.ttq.track === "function") {
+        window.ttq.track("CompletePayment", {
+          contents: cart.map(i => ({ content_id: String(i.id), content_type: "product", content_name: i.name || "Product", quantity: 1, price: Number(i.price || 0) })),
+          content_type: "product",
+          value: Number(grandTotal) || 0,
+          currency: "PKR"
+        }, { event_id: orderRef });
       }
 
       const purchasedItems = cart.map(item => ({
