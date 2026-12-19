@@ -843,6 +843,23 @@ loadRelatedProducts(currentProduct);
       currency: 'PKR'
     });
   }
+  // TikTok Pixel: ViewContent
+  if (window.ttq && typeof window.ttq.track === 'function') {
+    window.ttq.track('ViewContent', {
+      contents: [{ content_id: String(currentProduct.id), content_type: 'product', content_name: currentProduct.name, quantity: 1, price: salePrice(currentProduct) }],
+      content_type: 'product',
+      value: salePrice(currentProduct),
+      currency: 'PKR'
+    });
+  }
+  // Google Analytics: view_item
+  if (typeof gtag === 'function') {
+    gtag('event', 'view_item', {
+      currency: 'PKR',
+      value: salePrice(currentProduct),
+      items: [{ item_id: String(currentProduct.id), item_name: currentProduct.name, price: salePrice(currentProduct), quantity: 1 }]
+    });
+  }
 }
 
 function updateProductSEO(prod, images = []) {
@@ -1199,6 +1216,23 @@ function addToCart() {
       content_type: 'product',
       value: salePrice(currentProduct),
       currency: 'PKR'
+    });
+  }
+  // TikTok Pixel: AddToCart
+  if (window.ttq && typeof window.ttq.track === 'function') {
+    window.ttq.track('AddToCart', {
+      contents: [{ content_id: String(currentProduct.id), content_type: 'product', content_name: currentProduct.name, quantity: 1, price: salePrice(currentProduct) }],
+      content_type: 'product',
+      value: salePrice(currentProduct),
+      currency: 'PKR'
+    });
+  }
+  // Google Analytics: add_to_cart
+  if (typeof gtag === 'function') {
+    gtag('event', 'add_to_cart', {
+      currency: 'PKR',
+      value: salePrice(currentProduct),
+      items: [{ item_id: String(currentProduct.id), item_name: currentProduct.name, item_variant: [selectedColor, selectedSize].filter(Boolean).join(' / '), price: salePrice(currentProduct), quantity: 1 }]
     });
   }
 
