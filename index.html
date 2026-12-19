@@ -1208,6 +1208,25 @@ let storeProducts = [];
     const toList = value => String(value || "").split(",").map(v => v.trim()).filter(Boolean);
 
     function pixel(name, product) {
+      // Google Analytics gets the same two moments as Meta
+      const gaName = { AddToCart: "add_to_cart", ViewContent: "view_item" }[name];
+      if (gaName) {
+        window.dataLayer = window.dataLayer || [];
+        (function () { window.dataLayer.push(arguments); })("event", gaName, {
+          currency: "PKR",
+          value: salePrice(product),
+          items: [{ item_id: String(product.id), item_name: product.name, price: salePrice(product), quantity: 1 }]
+        });
+      }
+      // TikTok gets the same two moments
+      if (window.ttq && typeof window.ttq.track === "function" && (name === "AddToCart" || name === "ViewContent")) {
+        window.ttq.track(name, {
+          contents: [{ content_id: String(product.id), content_type: "product", content_name: product.name, quantity: 1, price: salePrice(product) }],
+          content_type: "product",
+          value: salePrice(product),
+          currency: "PKR"
+        });
+      }
       if (typeof window.fbq !== "function") return;
       window.fbq("track", name, {
         content_ids: [String(product.id)],
