@@ -327,6 +327,14 @@ input[type=file]{display:none}
     </div>
     <div id="ordersContainer">Loading orders...</div>
   </div>
+  <div class="panel" style="margin-top:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2>Abandoned Carts <span id="abandonedBadge">(0)</span></h2>
+      <button class="btn secondary" onclick="loadAbandonedCarts()">🔄 Refresh</button>
+    </div>
+    <p class="note">People who entered name and phone at checkout but did not place an order. Message them on WhatsApp.</p>
+    <div id="abandonedContainer">Loading...</div>
+  </div>
 </main>
 
 <main id="mainBulk" style="display:none;">
@@ -1902,6 +1910,34 @@ async function fetchFreshOrdersInBackground() {
   orders = data || [];
   sessionStorage.setItem('faryal_admin_orders_cache', JSON.stringify(orders));
   renderOrdersList(orders);
+  loadAbandonedCarts();
+}
+
+
+async function loadAbandonedCarts() {
+  const box = $('abandonedContainer');
+  if (!box) return;
+  const { data, error } = await supabaseClient.from('abandoned_carts').select('*').order('created_at', { ascending: false }).limit(300);
+  if (error) { box.innerHTML = '<p class="note">Error: ' + esc(error.message) + '</p>'; return; }
+  const last10 = v => String(v || '').replace(/\D/g, '').slice(-10);
+  const ordered = new Set((orders || []).map(o => last10(o.customer_phone)));
+  const seen = new Set();
+  const rows = (data || []).filter(r => {
+    const k = last10(r.customer_phone);
+    if (ordered.has(k) || seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  if ($('abandonedBadge')) $('abandonedBadge').textContent = '(' + rows.length + ')';
+  if (!rows.length) { box.innerHTML = '<p class="empty">No abandoned carts yet.</p>'; return; }
+  box.innerHTML = rows.map(r => {
+    const wa = '92' + last10(r.customer_phone);
+    const msg = 'Assalam o Alaikum ' + r.customer_name + '! FARYAL EXCLUSIVE se aap ne suit pasand kiya tha, woh abhi aap ke cart mein rakha hai. Aaj delivery free hai. Order complete karna ho to yahan message kar dein, hum foran confirm kar denge.';
+    const items = (Array.isArray(r.items) ? r.items : []).map(i => esc(i.name || '')).join(', ');
+    return '<div class="order-card"><b>' + esc(r.customer_name) + '</b> · ' + esc(r.customer_phone) + (r.city ? ' · ' + esc(r.city) : '') +
+      '<br><small>' + new Date(r.created_at).toLocaleString('en-PK') + ' · Rs. ' + Number(r.cart_total || 0).toLocaleString('en-PK') + '</small>' +
+      '<p style="margin:8px 0">' + items + '</p>' +
+      '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(msg) + '">WhatsApp</a></div>';
+  }).join('');
 }
 
 function getValidItemImageUrl(rawImg) {
