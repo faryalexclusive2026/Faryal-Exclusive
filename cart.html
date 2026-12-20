@@ -413,6 +413,33 @@ gtag('js', new Date());
       if (input.checked) setTimeout(() => input.dispatchEvent(new Event("change")), 0);
     });
 
+    /* Save name + phone of people who fill the form but leave without ordering (for follow-up) */
+    let abandonedSavedPhone = "";
+    async function saveAbandonedCart() {
+      try {
+        if (!storeSupabase || !cart.length) return;
+        if (document.getElementById("hpWebsite").value) return;
+        const name = document.getElementById("customerName").value.trim();
+        const phone = document.getElementById("customerPhone").value.replace(/[\s\-()]/g, "");
+        if (name.length < 3 || !/^(\+92|0092|92|0)3\d{9}$/.test(phone)) return;
+        if (abandonedSavedPhone === phone) return;
+        if (sessionStorage.getItem("fx_abandoned_saved") === phone) return;
+        abandonedSavedPhone = phone;
+        sessionStorage.setItem("fx_abandoned_saved", phone);
+        await storeSupabase.from("abandoned_carts").insert([{
+          customer_name: name.slice(0, 80),
+          customer_phone: phone,
+          city: document.getElementById("customerCity").value.trim().slice(0, 80) || null,
+          cart_total: productsTotal(),
+          items: cart.slice(0, 30).map(i => ({ id: i.id, name: i.name, price: i.price, selectedColor: i.selectedColor || "", selectedSize: i.selectedSize || "" }))
+        }]);
+      } catch (e) {}
+    }
+    ["customerName", "customerPhone"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", saveAbandonedCart);
+    });
+
     const FORM_OPENED = Date.now();
     document.getElementById("checkoutForm").addEventListener("submit", async function (event) {
 
