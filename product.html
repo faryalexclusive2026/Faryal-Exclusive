@@ -1362,29 +1362,19 @@ function getProductIdFromUrl() {
 async function compressReviewImageTo150KB(file, maxKB = 150) {
   const maxBytes = maxKB * 1024;
   if (!file) return null;
-
-  if (file.size <= maxBytes && file.type && file.type.startsWith("image/")) {
-    return file;
-  }
+  if (file.type === "image/webp" && file.size <= maxBytes) return file;
 
   const img = await new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const i = new Image();
-    i.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(i);
-    };
-    i.onerror = (err) => {
-      URL.revokeObjectURL(url);
-      reject(err);
-    };
+    i.onload = () => { URL.revokeObjectURL(url); resolve(i); };
+    i.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
     i.src = url;
   });
 
   const maxDimension = 1280;
-  let targetW = img.width || 800;
-  let targetH = img.height || 800;
-
+  let targetW = img.naturalWidth || img.width || 800;
+  let targetH = img.naturalHeight || img.height || 800;
   if (targetW > maxDimension || targetH > maxDimension) {
     if (targetW >= targetH) {
       targetH = Math.round((targetH * maxDimension) / targetW);
@@ -1396,33 +1386,29 @@ async function compressReviewImageTo150KB(file, maxKB = 150) {
   }
 
   let bestBlob = null;
-
-  for (let scalePass = 0; scalePass < 4; scalePass++) {
+  for (let scalePass = 0; scalePass < 5; scalePass++) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(200, targetW);
     canvas.height = Math.max(200, targetH);
     const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
     let quality = 0.82;
     for (let step = 0; step < 8; step++) {
-      const blob = await new Promise((resolve) =>
-        canvas.toBlob(resolve, "image/jpeg", quality)
-      );
+      // WebP first; browsers without WebP encoding fall back to JPEG automatically
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
       if (blob) {
         bestBlob = blob;
-        if (blob.size <= maxBytes) {
-          return blob;
-        }
+        if (blob.size <= maxBytes) return blob;
       }
       quality = Math.max(0.2, Number((quality - 0.1).toFixed(2)));
     }
-
     targetW = Math.round(targetW * 0.8);
     targetH = Math.round(targetH * 0.8);
   }
-
-  return bestBlob || file;
+  return bestBlob;
 }
 
 async function handleReviewPhotosChange() {
@@ -1440,9 +1426,10 @@ async function handleReviewPhotosChange() {
   for (const file of limited) {
     try {
       const compressed = await compressReviewImageTo150KB(file, 150);
-      compressedList.push(compressed || file);
+      if (compressed && compressed.size <= 200 * 1024) compressedList.push(compressed);
+      else alert("This photo could not be reduced. Please choose a different photo.");
     } catch (e) {
-      compressedList.push(file);
+      alert("This photo could not be read. Please choose a JPG, PNG or WebP photo.");
     }
   }
 
@@ -1465,11 +1452,12 @@ async function uploadReviewImages(productId) {
     let file = reviewImageFiles[i];
     if (!file) continue;
 
-    if ((file.size || 0) > 150 * 1024) {
+    if ((file.size || 0) > 150 * 1024 || file.type !== "image/webp") {
       try {
         file = (await compressReviewImageTo150KB(file, 150)) || file;
-      } catch (e) {}
+      } catch (e) { continue; }
     }
+    if (!file || (file.size || 0) > 200 * 1024) continue;
 
     const safeName = (file.name || `review_${i + 1}`)
       .replace(/\.[^/.]+$/, "")
