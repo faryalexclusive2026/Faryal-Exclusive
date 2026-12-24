@@ -336,6 +336,28 @@
     .marquee span::after { content: "\2726"; margin-left: 52px; color: var(--gold); font-size: 11px; }
     @keyframes marquee { to { transform: translateX(-50%); } }
 
+    /* ---------- Live customer reviews strip ---------- */
+    .rv-strip { background: var(--panel); color: var(--cream); border-bottom: 1px solid var(--gold-line); padding: 18px 0 20px; overflow: hidden; }
+    .rv-strip[hidden] { display: none; }
+    .rv-head { text-align: center; padding: 0 5% 14px; font: 500 13px/1.3 "Playfair Display", serif; letter-spacing: .16em; text-transform: uppercase; color: var(--cream); }
+    .rv-head b { color: var(--gold); font-weight: 600; }
+    .rv-track { display: flex; width: max-content; animation: rv-scroll var(--rv-time, 40s) linear infinite; }
+    .rv-static .rv-track { width: auto; animation: none; flex-wrap: wrap; justify-content: center; padding: 0 5%; gap: 14px; }
+    .rv-group { display: flex; flex-shrink: 0; gap: 14px; padding-right: 14px; }
+    .rv-static .rv-group { padding: 0; flex-wrap: wrap; justify-content: center; }
+    @keyframes rv-scroll { to { transform: translateX(-50%); } }
+    @media (hover: hover) { .rv-strip:hover .rv-track { animation-play-state: paused; } }
+    .rv-card { flex: none; width: 290px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: var(--black); border: 1px solid var(--gold-line); border-radius: 14px; color: var(--cream); text-decoration: none; text-align: left; }
+    .rv-card:hover { border-color: var(--gold); }
+    .rv-stars { color: var(--gold); font-size: 14px; letter-spacing: 2px; }
+    .rv-text { font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 58px; }
+    .rv-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+    .rv-foot img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; border: 1px solid var(--gold-line); flex-shrink: 0; }
+    .rv-who { font-size: 12px; font-weight: 600; color: var(--gold); line-height: 1.3; }
+    .rv-on { display: block; font-size: 11px; font-weight: 400; color: var(--cream); opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+    @media (max-width: 600px) { .rv-card { width: 250px; } }
+    @media (prefers-reduced-motion: reduce) { .rv-track { animation: none; } .rv-strip { overflow-x: auto; } .rv-group + .rv-group { display: none; } }
+
     /* ---------- Offer banner (builds itself from the live offers) ---------- */
     .offer-bar { background: var(--gold); color: var(--black); overflow: hidden; padding: 10px 0; border-bottom: 1px solid rgba(5, 5, 4, .25); cursor: pointer; }
     .offer-bar[hidden] { display: none; }
@@ -462,6 +484,8 @@
     </section>
     <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Maxis</span><span>Sarees</span><span>Two Piece</span><span>Ready to Wear</span><span>Footwear</span><span>Men</span><span>Festive Collection</span><span>Winter Collection</span><span>Summer Collection</span><span>Maxis</span><span>Sarees</span><span>Two Piece</span><span>Ready to Wear</span><span>Footwear</span><span>Men</span></div></div>
     <div class="offer-bar" id="offerBar" hidden role="button" tabindex="0" aria-label="Sale on now. Show products on sale"><div class="offer-track" id="offerTrack"></div></div>
+
+    <section class="rv-strip" id="rvStrip" hidden aria-label="Customer reviews"><div class="rv-head" id="rvHead"></div><div class="rv-track" id="rvTrack"></div></section>
 
     <section class="section section-dark" id="categories">
       <div class="heading">
@@ -1579,6 +1603,85 @@ let storeProducts = [];
       window.addEventListener("load", start);
       ["pointerdown", "keydown", "scroll"].forEach(name => window.addEventListener(name, start, { once: true, passive: true }));
       setTimeout(start, 2500);
+    })();
+
+    // Live customer reviews strip: loads when the visitor scrolls near it, so it never slows the first view
+    (function () {
+      const strip = document.getElementById("rvStrip");
+      if (!strip) return;
+      let started = false;
+      const stars = n => "\u2605".repeat(Math.max(0, Math.min(5, n))) + "\u2606".repeat(5 - Math.max(0, Math.min(5, n)));
+      async function loadReviewStrip() {
+        if (started) return;
+        started = true;
+        try {
+          const headers = { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` };
+          const res = await fetch(`${supabaseUrl}/rest/v1/reviews?select=product_id,user_name,rating,comment,images&order=created_at.desc&limit=24`, { headers });
+          if (!res.ok) return;
+          const reviews = (await res.json()).filter(r => r && r.comment && String(r.comment).trim().length >= 5 && Number(r.rating) >= 4);
+          if (!reviews.length) return;
+          const ids = [...new Set(reviews.map(r => String(r.product_id)).filter(id => /^\d+$/.test(id)))];
+          const names = {};
+          if (ids.length) {
+            try {
+              const pr = await fetch(`${supabaseUrl}/rest/v1/products?select=id,name&id=in.(${ids.join(",")})`, { headers });
+              if (pr.ok) (await pr.json()).forEach(p => { names[String(p.id)] = p.name; });
+            } catch (e) { /* names are optional */ }
+          }
+          const avg = (reviews.reduce((t, r) => t + Number(r.rating || 0), 0) / reviews.length).toFixed(1);
+          const head = document.getElementById("rvHead");
+          head.textContent = "";
+          const b = document.createElement("b"); b.textContent = stars(Math.round(avg)) + " " + avg;
+          head.append(b, " from " + reviews.length + (reviews.length === 1 ? " happy customer" : " happy customers"));
+
+          const makeCard = r => {
+            const a = document.createElement("a");
+            a.className = "rv-card";
+            const pid = String(r.product_id);
+            a.href = /^\d+$/.test(pid) ? `${PRODUCT_PAGE}?id=${encodeURIComponent(pid)}` : "#products";
+            const st = document.createElement("div"); st.className = "rv-stars"; st.textContent = stars(Number(r.rating) || 5);
+            const tx = document.createElement("div"); tx.className = "rv-text"; tx.textContent = "\u201C" + String(r.comment).trim() + "\u201D";
+            const foot = document.createElement("div"); foot.className = "rv-foot";
+            let imgs = r.images;
+            if (typeof imgs === "string") { try { imgs = JSON.parse(imgs); } catch (e) { imgs = []; } }
+            if (Array.isArray(imgs) && /^https:\/\//.test(imgs[0] || "")) {
+              const im = document.createElement("img"); im.src = imgs[0]; im.alt = "Photo from customer review"; im.loading = "lazy"; im.width = 42; im.height = 42;
+              foot.appendChild(im);
+            }
+            const who = document.createElement("div"); who.className = "rv-who"; who.textContent = String(r.user_name || "Customer").slice(0, 40);
+            if (names[pid]) { const on = document.createElement("span"); on.className = "rv-on"; on.textContent = names[pid]; who.appendChild(on); }
+            foot.appendChild(who);
+            a.append(st, tx, foot);
+            return a;
+          };
+
+          const track = document.getElementById("rvTrack");
+          if (reviews.length < 4) {
+            strip.classList.add("rv-static");
+            const g = document.createElement("div"); g.className = "rv-group";
+            reviews.forEach(r => g.appendChild(makeCard(r)));
+            track.appendChild(g);
+          } else {
+            // Repeat the cards until one half is wider than a wide screen, then the second half is an exact copy so the loop has no jump
+            let list = reviews.slice();
+            while (list.length < 8) list = list.concat(reviews);
+            for (let copy = 0; copy < 2; copy++) {
+              const g = document.createElement("div"); g.className = "rv-group";
+              if (copy) g.setAttribute("aria-hidden", "true");
+              list.forEach(r => g.appendChild(makeCard(r)));
+              track.appendChild(g);
+            }
+            strip.style.setProperty("--rv-time", (list.length * 6) + "s");
+          }
+          strip.hidden = false;
+        } catch (e) { /* the strip simply stays hidden */ }
+      }
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(entries => { if (entries.some(en => en.isIntersecting)) { io.disconnect(); loadReviewStrip(); } }, { rootMargin: "800px 0px" });
+        io.observe(document.getElementById("categories"));
+      } else {
+        window.addEventListener("load", () => setTimeout(loadReviewStrip, 1500));
+      }
     })();
 
     // The social icons in the footer load when the visitor gets close to them
